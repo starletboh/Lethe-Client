@@ -92,7 +92,7 @@ public class ServerMod extends HudMod {
             MinecraftClient.getInstance().getTextureManager().registerTexture(SERVER_ICON, iconTexture);
             iconIdentifier = SERVER_ICON;
 
-            System.out.println("Server icon loaded: " + iconWidth + "x" + iconHeight);
+
         } catch (IOException e) {
             System.err.println("Failed to decode server icon:");
             e.printStackTrace();
