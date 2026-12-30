@@ -1,5 +1,6 @@
 package me.starletboh.lethe.client.mixin;
 
+import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.mods.custom.NametagMod;
 import net.minecraft.client.Minecraft;
@@ -17,7 +18,7 @@ public class OwnNametagMixin {
     private void showOwnName(LivingEntity entity, double distance, CallbackInfoReturnable<Boolean> cir) {
         NametagMod mod = ModManager.getMod(NametagMod.class);
         if (mod != null && mod.isActive() && entity == Minecraft.getInstance().player
-                && Minecraft.renderNames()) {
+                && LetheClient.MC.gui.hud.isHidden()) {
             cir.setReturnValue(true);
         }
     }

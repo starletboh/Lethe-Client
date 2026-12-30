@@ -1,5 +1,6 @@
 package me.starletboh.lethe.client.screen.mod;
 
+import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.render.GuiUtils;
 import me.starletboh.lethe.client.render.RoundedRectState;
@@ -81,7 +82,7 @@ public class ProfileScreen extends Screen {
         for (String profile : profiles) {
             helper.addChild(ProfileWidget.builder(profile)
                     .width(cardWidth)
-                    .onDelete(name -> minecraft.setScreen(new ConfirmDeleteProfileScreen(name, this)))
+                    .onDelete(name -> LetheClient.setScreen(new ConfirmDeleteProfileScreen(name, this)))
                     .build());
         }
 
@@ -170,6 +171,6 @@ public class ProfileScreen extends Screen {
     @Override
     public void onClose() {
         ModManager.save();
-        minecraft.setScreen(parent);
+        LetheClient.setScreen(parent);
     }
 }

@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 
 
+import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.screen.mod.ModMenuScreen;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -26,15 +27,15 @@ public class ModToggle {
         if ("save".equals(value)) {
             ModManager.save();
         } else {
-            Minecraft mc = Minecraft.getInstance();
-            System.out.println("Before: " + mc.screen);
 
-            mc.setScreen(new ModMenuScreen(
+            System.out.println("Before: " + LetheClient.getScreen());
+
+            LetheClient.setScreen(new ModMenuScreen(
                     Component.literal("Mod Menu"),
-                    mc.screen
+                    LetheClient.getScreen()
             ));
 
-            System.out.println("After: " + mc.screen);
+            System.out.println("After: " + LetheClient.getScreen());
         }
 
         return 1;

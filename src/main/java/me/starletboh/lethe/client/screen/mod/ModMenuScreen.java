@@ -1,6 +1,7 @@
 
 package me.starletboh.lethe.client.screen.mod;
 
+import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.Mod;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.render.RoundedRectState;
@@ -40,7 +41,7 @@ public class ModMenuScreen extends Screen {
         createCategories();
         createMods();
 //        addRenderableWidget(CategoryButton.builder(Component.literal("EDIT HUD"),
-//                        () -> minecraft.setScreen(new HudEditorScreen(this)))
+//                        () -> LetheClient.setScreen(new HudEditorScreen(this)))
 //                .pos(10, 10).build());
     }
 
@@ -54,11 +55,11 @@ public class ModMenuScreen extends Screen {
         helper.addChild(createCategoryButton("COMBAT", Mod.Category.COMBAT));
         helper.addChild(createCategoryButton("UTILITY", Mod.Category.UTILITY));
         helper.addChild(new IconButton(0, 0, "profiles", Component.empty(),
-                () -> minecraft.setScreen(
+                () -> LetheClient.setScreen(
                         new ProfileScreen(styled("Profiles"), this)
                 ), styled("Profile Manager"), true));
         helper.addChild(new IconButton(0, 0, "edit", Component.empty(),
-                () -> minecraft.setScreen(new HudEditorScreen(this)
+                () -> LetheClient.setScreen(new HudEditorScreen(this)
                 ), styled("Edit HUD"), true));
 
 
@@ -122,6 +123,6 @@ public class ModMenuScreen extends Screen {
     @Override
     public void onClose() {
         ModManager.save();
-        this.minecraft.setScreen(this.parent);
+        LetheClient.setScreen(this.parent);
     }
 }

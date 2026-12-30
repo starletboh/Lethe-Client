@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemInHandRenderer.class)
 public class ShieldMixin {
-    @Inject(method = "renderArmWithItem", at = @At("HEAD"))
+    @Inject(method = "submitArmWithItem", at = @At("HEAD"))
     private void lowerShield(AbstractClientPlayer player, float partial, float xRot,
                              InteractionHand hand, float attack, ItemStack stack, float equip,
                              PoseStack pose, SubmitNodeCollector collector, int light,
@@ -28,7 +28,7 @@ public class ShieldMixin {
         }
     }
 
-    @Inject(method = "renderArmWithItem", at = @At("RETURN"))
+    @Inject(method = "submitArmWithItem", at = @At("RETURN"))
     private void restoreShield(AbstractClientPlayer player, float partial, float xRot,
                                InteractionHand hand, float attack, ItemStack stack, float equip,
                                PoseStack pose, SubmitNodeCollector collector, int light,

@@ -22,16 +22,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PauseScreen.class)
 public class PauseScreenMixin extends Screen {
+
+
+
     @Shadow
     @Final
-    private static Component SEND_FEEDBACK;
-    @Shadow
-    @Final
-    private static Component FEEDBACK_SUBSCREEN;
-
-
-
-
+    private static Component ADVANCEMENTS;
     @Unique
     private static int  customPadding = 6;
     @Unique
@@ -50,7 +46,7 @@ public class PauseScreenMixin extends Screen {
     private void createPauseMenu(CallbackInfo ci) {
         for(GuiEventListener guiEventListener: this.children()) {
             if(guiEventListener instanceof Button btn) {
-                if (btn.getMessage() == SEND_FEEDBACK || btn.getMessage() == FEEDBACK_SUBSCREEN) {
+                if (btn.getMessage() == ADVANCEMENTS) { // || btn.getMessage() == FEEDBACK_SUBSCREEN
                    btnX = btn.getX();
                    btnY = btn.getY();
                     btnHeight = btn.getHeight();
@@ -60,8 +56,8 @@ public class PauseScreenMixin extends Screen {
         }
         this.addRenderableWidget(
                 new LTLogoButton(btnX - customPadding-8-6, btnY-(btnHeight/2)+10, 20, 20, Component.empty(),
-                        () -> LetheClient.MC.setScreen(
-                                new ModMenuScreen(GuiUtils.styled("Open the Lethe Menu"), LetheClient.MC.screen)))
+                        () -> LetheClient.setScreen(
+                                new ModMenuScreen(GuiUtils.styled("Open the Lethe Menu"), LetheClient.getScreen())))
 
                 );
 

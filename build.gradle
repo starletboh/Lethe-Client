@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom' version '1.20-SNAPSHOT'
     id 'maven-publish'
 }
 
@@ -30,7 +30,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
     implementation 'com.google.code.gson:gson:2.15.0'
     implementation "com.github.weisj:jsvg:2.2.0"
     include "com.github.weisj:jsvg:2.2.0"

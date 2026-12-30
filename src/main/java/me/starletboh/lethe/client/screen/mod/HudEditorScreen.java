@@ -1,5 +1,6 @@
 package me.starletboh.lethe.client.screen.mod;
 
+import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.HudMod;
 import me.starletboh.lethe.client.mods.Mod;
 import me.starletboh.lethe.client.mods.ModManager;
@@ -134,6 +135,6 @@ public class HudEditorScreen extends Screen {
     @Override
     public void onClose() {
         ModManager.save();
-        minecraft.setScreen(parent);
+        LetheClient.setScreen(parent);
     }
 }

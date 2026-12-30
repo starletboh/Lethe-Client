@@ -35,7 +35,7 @@ public class MouseMixin {
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
     private void onScroll(long windowPointer, double xOffset, double yOffset, CallbackInfo ci) {
         if (LetheClient.MC.player == null || LetheClient.MC.level == null) return;
-        if (LetheClient.MC.screen != null) return;
+        if (LetheClient.MC.gui.screen() != null) return;
 
         ZoomMod zoom = ZoomMod.active();
         if (zoom != null && zoom.isZooming() && zoom.isOptionActive("scrollZoom")) {

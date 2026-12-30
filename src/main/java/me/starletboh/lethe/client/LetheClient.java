@@ -7,6 +7,7 @@ import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.network.BlockListPayload;
 
 import me.starletboh.lethe.client.render.GuiUtils;
+import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.screen.mod.ModMenuScreen;
 import net.fabricmc.api.ClientModInitializer;
 
@@ -15,6 +16,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 
 
@@ -38,10 +40,17 @@ public class LetheClient implements ClientModInitializer {
             ModManager.tick();
             if(client.player == null) return;
             while(openMenu.consumeClick()) {
-                client.setScreen(new ModMenuScreen(GuiUtils.styled("Lethe Menu"), LetheClient.MC.screen));
+               setScreen(new ModMenuScreen(GuiUtils.styled("Lethe Menu"), LetheClient.MC.gui.screen()));
             }
         });
         BlockListPayload.register();
 
+    }
+
+    public static Screen getScreen() {
+       return MC.gui.screen();
+    }
+    public static void setScreen(Screen screen) {
+        MC.gui.setScreen(screen);
     }
 }

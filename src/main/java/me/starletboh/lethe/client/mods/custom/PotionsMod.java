@@ -6,8 +6,9 @@ import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.mods.SettingInfo;
 import me.starletboh.lethe.client.render.GuiUtils;
 import me.starletboh.lethe.client.screen.mod.HudEditorScreen;
-import net.minecraft.client.gui.Gui;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -43,7 +44,7 @@ public class PotionsMod extends HudMod {
         if (mc.player != null) effects.addAll(mc.player.getActiveEffects());
 
 
-        if (effects.isEmpty() && mc.screen instanceof HudEditorScreen) {
+        if (effects.isEmpty() && mc.gui.screen() instanceof HudEditorScreen) {
             effects.add(new MobEffectInstance(MobEffects.SPEED, 1800, 1));
         }
 
@@ -55,7 +56,7 @@ public class PotionsMod extends HudMod {
             int y = i * ROW;
 
             g.blitSprite(RenderPipelines.GUI_TEXTURED,
-                    Gui.getMobEffectSprite(effect.getEffect()), 2, y + 2, 18, 18);
+                    Hud.getMobEffectSprite(effect.getEffect()), 2, y + 2, 18, 18);
 
             int level = effect.getAmplifier();
             String levelText = level >= 0 && level < ROMAN.length

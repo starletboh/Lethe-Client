@@ -1,15 +1,14 @@
 package me.starletboh.lethe.client.mods.custom;
 
-import com.mojang.blaze3d.platform.InputConstants;
+
 import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.Mod;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.mods.SettingInfo;
 
-import net.minecraft.client.KeyMapping;
+
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
 
 import static me.starletboh.lethe.client.LetheClient.zoomKey;
 

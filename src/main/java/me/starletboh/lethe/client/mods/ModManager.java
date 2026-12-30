@@ -1,6 +1,7 @@
 package me.starletboh.lethe.client.mods;
 
 import com.google.gson.*;
+import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.custom.*;
 import me.starletboh.lethe.client.screen.mod.HudEditorScreen;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -36,7 +37,7 @@ public class ModManager {
             if(mod instanceof HudMod) {
                 Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, mod.getId());
                 HudElementRegistry.addLast(id, (graphicsExtractor, deltaTracker) ->{
-                    if (mod.isActive() && !(MC.screen instanceof HudEditorScreen)) {
+                    if (mod.isActive() && !(LetheClient.getScreen() instanceof HudEditorScreen)) {
                         ((HudMod) mod).renderHud(graphicsExtractor);
                     }
                 } );
