@@ -44,7 +44,7 @@ public class PopupScreen extends Screen {
 
 
         addRenderableWidget(new IconButton(boxX + 5, boxY + 5, "back",
-                Component.literal("Close"), this::onClose));
+                Component.literal("Close"), this::onClose, Component.empty(), false));
     }
 
 

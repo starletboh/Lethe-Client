@@ -88,7 +88,7 @@ public class ModWidget extends AbstractWidget {
         private final Mod mod;
         private int x;
         private int y;
-        private int width; // 0 means fit the text
+        private int width;
 
         private Builder(Mod mod) {
             this.mod = mod;

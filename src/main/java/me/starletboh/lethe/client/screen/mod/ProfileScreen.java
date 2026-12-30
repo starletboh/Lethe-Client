@@ -47,7 +47,7 @@ public class ProfileScreen extends Screen {
         viewBottom = height - MARGIN - 8;
 
         addRenderableWidget(new IconButton(panelX + 8, MARGIN + 8, "back",
-                Component.literal("Back"), this::onClose));
+                Component.literal("Back"), this::onClose, Component.empty(), false));
 
         profileName = new TextInput(font, panelX + 10, MARGIN + 36, panelW - 90, 20,
                 GuiUtils.styled("profiles"));

@@ -3,6 +3,7 @@ package me.starletboh.lethe.client.mixin;
 import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.mods.custom.CpsMod;
+import me.starletboh.lethe.client.mods.custom.ZoomMod;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,6 +30,17 @@ public class MouseMixin {
             cps.registerLeftClick();
         } else if (rawButtonInfo.button() == 1) {
             cps.registerRightClick();
+        }
+    }
+    @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
+    private void onScroll(long windowPointer, double xOffset, double yOffset, CallbackInfo ci) {
+        if (LetheClient.MC.player == null || LetheClient.MC.level == null) return;
+        if (LetheClient.MC.screen != null) return;
+
+        ZoomMod zoom = ZoomMod.active();
+        if (zoom != null && zoom.isZooming() && zoom.isOptionActive("scrollZoom")) {
+            zoom.adjustZoom(yOffset);
+            ci.cancel();
         }
     }
 }

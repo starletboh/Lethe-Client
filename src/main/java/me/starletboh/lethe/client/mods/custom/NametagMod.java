@@ -13,13 +13,17 @@ public class NametagMod extends Mod {
             Identifier.fromNamespaceAndPath(LetheClient.MOD_ID, "logo"));
 
     public NametagMod() {
-        super("Nametag", "nametag", new ModSettings(), Category.UTILITY);
-        getSettings().set("showLogo", true);
-        getSettings().set("nameColor", 0xFFFFFFFF);
+        super("Nametag", "nametag", defaultSettings(), Category.UTILITY);
+
         addOption(new SettingInfo.Toggle("showLogo"));
         addOption(new SettingInfo.ColorInput("nameColor"));
     }
-
+    private static ModSettings defaultSettings() {
+        ModSettings modSettings = new ModSettings();
+        modSettings.set("showLogo", true);
+        modSettings.set("nameColor", 0xFFFFFFFF);
+        return modSettings;
+    }
     public Component decorate(String name) {
         var result = Component.empty();
         if (getSettings().getBoolean("showLogo", true)) {

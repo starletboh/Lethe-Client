@@ -49,7 +49,7 @@ public class ModSettingsScreen extends Screen {
         viewBottom = height - MARGIN - FOOTER;
 
         addRenderableWidget(new IconButton(left + 8, MARGIN + 7, "back",
-                Component.literal("Back"), this::onClose));
+                Component.literal("Back"), this::onClose, Component.empty(), false));
 
         addRenderableWidget(ButtonWidget.builder(styled("Reset to defaults"), btn -> {
             mod.getSettings().resetToDefaults();

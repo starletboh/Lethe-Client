@@ -39,16 +39,16 @@ public class ModMenuScreen extends Screen {
     protected void init() {
         createCategories();
         createMods();
-        addRenderableWidget(CategoryButton.builder(Component.literal("EDIT HUD"),
-                        () -> minecraft.setScreen(new HudEditorScreen(this)))
-                .pos(10, 10).build());
+//        addRenderableWidget(CategoryButton.builder(Component.literal("EDIT HUD"),
+//                        () -> minecraft.setScreen(new HudEditorScreen(this)))
+//                .pos(10, 10).build());
     }
 
     private void createCategories() {
         GridLayout gridLayout = new GridLayout();
         gridLayout.defaultCellSetting().padding(10, 15);
 
-        GridLayout.RowHelper helper = gridLayout.createRowHelper(4);
+        GridLayout.RowHelper helper = gridLayout.createRowHelper(5);
 
         helper.addChild(createCategoryButton("ALL", Mod.Category.ALL));
         helper.addChild(createCategoryButton("COMBAT", Mod.Category.COMBAT));
@@ -56,7 +56,10 @@ public class ModMenuScreen extends Screen {
         helper.addChild(new IconButton(0, 0, "profiles", Component.empty(),
                 () -> minecraft.setScreen(
                         new ProfileScreen(styled("Profiles"), this)
-                )));
+                ), styled("Profile Manager"), true));
+        helper.addChild(new IconButton(0, 0, "edit", Component.empty(),
+                () -> minecraft.setScreen(new HudEditorScreen(this)
+                ), styled("Edit HUD"), true));
 
 
         gridLayout.arrangeElements();

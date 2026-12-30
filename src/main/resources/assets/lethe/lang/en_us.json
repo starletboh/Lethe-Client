@@ -30,6 +30,20 @@
  "lethe.text.fireLower": "Low Fire Overlay",
   "lethe.text.shieldLower": "Low Shield Overlay",
   "lethe.text.clearWater": "Clear Water",
-  "lethe.text.clearScreen": "No pumpkin"
+  "lethe.text.clearScreen": "No pumpkin",
+
+  "lethe.text.zoomPercent": "Zoom percent",
+  "lethe.text.smoothness": "Smoothness",
+  "lethe.text.smoothCamera": "Smooth camera",
+  "lethe.text.scrollZoom": "Scroll zoom",
+
+
+
+
+
+
+  "key.category.lethe.main": "Lethe Client",
+  "key.lethe.openMenu": "Open ModMenu",
+  "key.lethe.zoom": "Zoom"
 
 }

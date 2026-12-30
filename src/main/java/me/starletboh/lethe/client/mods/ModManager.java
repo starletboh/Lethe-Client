@@ -74,7 +74,8 @@ public class ModManager {
                 new ToggleSprintMod(), new CrosshairMod(), new CoordinatesMod(),
                 new PingMod(),  new FPSMod(), new CrystalOptimizer(), new CpsMod(),
                 new ServerMod(), new LocalTimeMod(), new KeystrokesMod(),
-                new PotionsMod(), new ArmorMod(), new NametagMod(), new OverlaysFixMod()
+                new PotionsMod(), new ArmorMod(), new NametagMod(), new OverlaysFixMod(),
+                new ZoomMod()
                 ));
     }
 
@@ -121,7 +122,7 @@ public class ModManager {
     }
 
 
-//    Profiles 2.0
+
     private static Path getActiveProfilePath() {
         return PROFILES_DIR.resolve(activeProfile + ".json");
     }

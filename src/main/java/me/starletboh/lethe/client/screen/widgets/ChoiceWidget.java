@@ -53,7 +53,7 @@ public class ChoiceWidget extends AbstractWidget {
 
     public void extractList(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         if (!open) return;
-        g.nextStratum(); // draw above everything so far
+        g.nextStratum();
 
         for (int i = 0; i < choices.size(); i++) {
             int y = listY() + i * ROW;

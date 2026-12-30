@@ -12,15 +12,9 @@ public class CrosshairMod extends Mod {
     public enum Shape { CROSS, DOT, CUSTOM }
 
     public CrosshairMod() {
-        super("Better Crosshair", "crosshair", new ModSettings(), Category.UTILITY);
+        super("Better Crosshair", "crosshair", defaultSettings(), Category.UTILITY);
 
-        ModSettings s = getSettings();
-        s.set("shape", Shape.CROSS.name());
 
-        s.set("showOnF5", true);
-        s.set("attackCooldown", true);
-        s.set("attackCooldownColor", 0xFFFF5555);
-        s.set("cells", new int[15][15]);
 
         addOption(new SettingInfo.Choice("shape",
                 Arrays.stream(Shape.values()).map(Enum::name).toList()));
@@ -31,6 +25,16 @@ public class CrosshairMod extends Mod {
         addOption(new SettingInfo.DrawInput("cells"));
     }
 
+    private static ModSettings defaultSettings(){
+        ModSettings s = new ModSettings();
+        s.set("shape", Shape.CROSS.name());
+
+        s.set("showOnF5", true);
+        s.set("attackCooldown", true);
+        s.set("attackCooldownColor", 0xFFFF5555);
+        s.set("cells", new int[15][15]);
+        return s;
+    }
     public void render(GuiGraphicsExtractor g) {
         var mc = LetheClient.MC;
         ModSettings s = getSettings();

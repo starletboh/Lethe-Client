@@ -19,17 +19,22 @@ public class ArmorMod extends HudMod {
     private static final int CELL = 20;
 
     public ArmorMod() {
-        super("Armor", "armor", new ModSettings(), Category.UTILITY,
+        super("Armor", "armor", defaultSettings(), Category.UTILITY,
                 10, 80,
                 CELL * ARMOR.length, CELL,
                 false, 0x90000000, 0xFFFFFFFF, false, 1);
 
-        getSettings().set("showSlots", true);
-        getSettings().set("vertical", false);
+
         addOption(new SettingInfo.Toggle("showSlots"));
         addOption(new SettingInfo.Toggle("vertical"));
     }
+    private static ModSettings defaultSettings() {
+        ModSettings modSettings = new ModSettings();
+        modSettings.set("showSlots", true);
 
+        modSettings.set("vertical", false);
+        return modSettings;
+    }
     private boolean vertical() {
         return getSettings().getBoolean("vertical", false);
     }

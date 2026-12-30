@@ -21,11 +21,7 @@ public class CoordinatesMod extends HudMod implements HudRenderable {
         return new ModSettings();
     }
 
-    @Override
-    protected void onEnable() {
-        System.out.println(getName() + " enabled");
 
-    }
 
     @Override
     public void tick() {
@@ -36,12 +32,6 @@ public class CoordinatesMod extends HudMod implements HudRenderable {
         }
     }
 
-    @Override
-    protected void onDisable() {
-
-        System.out.println(getName() + " disabled");
-
-    }
 
 
     @Override
