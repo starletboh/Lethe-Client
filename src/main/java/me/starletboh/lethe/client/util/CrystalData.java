@@ -1,19 +1,20 @@
 package me.starletboh.lethe.client.util;
 
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
+
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.player.PlayerEntity;
 
 public class CrystalData {
 
 
-    public static boolean canDestroyCrystal(Player player) {
+    public static boolean canDestroyCrystal(PlayerEntity player) {
 
-        var weakness = player.getEffect(MobEffects.WEAKNESS);
+        var weakness = player.getStatusEffect(StatusEffects.WEAKNESS);
         if (weakness == null) return true;
 
 
-        double baseDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double baseDamage = player.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
 
 
         double weaknessPenalty = 4.0D * (weakness.getAmplifier() + 1);
@@ -23,7 +24,7 @@ public class CrystalData {
 
 
         double strengthBonus = 0;
-        var strength = player.getEffect(MobEffects.STRENGTH);
+        var strength = player.getStatusEffect(StatusEffects.STRENGTH);
         if (strength != null) {
             strengthBonus = 3.0D * (strength.getAmplifier() + 1);
         }

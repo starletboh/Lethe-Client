@@ -3,7 +3,8 @@ package me.starletboh.lethe.client.mods;
 import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.network.BlockListPayload;
 import me.starletboh.lethe.client.screen.mod.ModSettingsScreen;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screen.Screen;
+
 
 import java.util.ArrayList;
 import java.util.List;

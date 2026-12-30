@@ -1,20 +1,16 @@
 package me.starletboh.lethe.client.mods.custom;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.Mod;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.mods.SettingInfo;
-
-import net.minecraft.client.KeyMapping;
-import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.util.math.MathHelper;
 
 import static me.starletboh.lethe.client.LetheClient.zoomKey;
 
 public class ZoomMod extends Mod {
-
 
     private float currentZoom = 1.0f;
     private float targetZoom = 0.25f;
@@ -27,15 +23,13 @@ public class ZoomMod extends Mod {
     public ZoomMod() {
         super("Zoom", "zoom", defaultSettings(), Category.UTILITY);
 
-
         addOption(new SettingInfo.Slider("zoomPercent", 5, 80));
         addOption(new SettingInfo.Slider("smoothness", 1, 100));
         addOption(new SettingInfo.Toggle("smoothCamera"));
         addOption(new SettingInfo.Toggle("scrollZoom"));
-
-
     }
-    private static ModSettings defaultSettings(){
+
+    private static ModSettings defaultSettings() {
         ModSettings modSettings = new ModSettings();
         modSettings.set("zoomPercent", 25);
         modSettings.set("smoothness", 15);
@@ -43,19 +37,21 @@ public class ZoomMod extends Mod {
         modSettings.set("scrollZoom", true);
         return modSettings;
     }
+
     public static ZoomMod active() {
         ZoomMod mod = ModManager.getMod(ZoomMod.class);
         return mod != null && mod.isActive() ? mod : null;
     }
 
     public boolean isZooming() {
-        return isActive() && zoomKey.isDown();
+        return isActive() && zoomKey.isPressed();
     }
 
     @Override
     protected void onDisable() {
-        if (wasZooming) {
-            LetheClient.MC.options.smoothCamera = originalSmoothCamera;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (wasZooming && client.options != null) {
+            client.options.smoothCameraEnabled = originalSmoothCamera;
         }
         wasZooming = false;
         currentZoom = 1.0f;
@@ -64,22 +60,22 @@ public class ZoomMod extends Mod {
     public void adjustZoom(double scrollDelta) {
         if (!isZooming() || !isOptionActive("scrollZoom")) return;
         float step = (float) (-scrollDelta * 0.05f);
-        targetZoom = Mth.clamp(targetZoom + step, MIN_ZOOM, MAX_ZOOM);
+        targetZoom = MathHelper.clamp(targetZoom + step, MIN_ZOOM, MAX_ZOOM);
     }
 
     public float getFovMultiplier(float originalFov) {
+        MinecraftClient client = MinecraftClient.getInstance();
         boolean zooming = isZooming();
-
 
         if (zooming && !wasZooming) {
             targetZoom = getSettings().getInt("zoomPercent", 25) / 100.0f;
-            if (isOptionActive("smoothCamera")) {
-                originalSmoothCamera = LetheClient.MC.options.smoothCamera;
-                LetheClient.MC.options.smoothCamera = true;
+            if (isOptionActive("smoothCamera") && client.options != null) {
+                originalSmoothCamera = client.options.smoothCameraEnabled;
+                client.options.smoothCameraEnabled = true;
             }
         } else if (!zooming && wasZooming) {
-            if (isOptionActive("smoothCamera")) {
-                LetheClient.MC.options.smoothCamera = originalSmoothCamera;
+            if (isOptionActive("smoothCamera") && client.options != null) {
+                client.options.smoothCameraEnabled = originalSmoothCamera;
             }
         }
         wasZooming = zooming;

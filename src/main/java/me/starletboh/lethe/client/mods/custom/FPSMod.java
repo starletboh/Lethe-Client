@@ -1,14 +1,13 @@
 package me.starletboh.lethe.client.mods.custom;
 
-import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.HudMod;
-import me.starletboh.lethe.client.mods.HudRenderable;
 import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.render.GuiUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.text.Text;
 
-public class FPSMod extends HudMod implements HudRenderable {
+public class FPSMod extends HudMod {
 
     public FPSMod() {
         super("FPS", "fps_mod", defaultSettings(), Category.UTILITY,
@@ -16,30 +15,29 @@ public class FPSMod extends HudMod implements HudRenderable {
     }
 
     private static ModSettings defaultSettings() {
-
         return new ModSettings();
     }
 
-
-
-
     @Override
-    public void renderContent(GuiGraphicsExtractor graphics) {
-        String fps = String.valueOf(LetheClient.MC.getFps());
+    protected void renderContent(DrawContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        String fps = String.valueOf(client.getCurrentFps());
 
-        Component component = getFont()
+        Text text = getFont()
                 ? GuiUtils.styled(fps)
-                : Component.literal(fps);
+                : Text.literal(fps);
 
-        int x = (getBaseWidth() - GuiUtils.getWidth(component)) / 2;
-        int y = (getBaseHeight() - LetheClient.MC.font.lineHeight) / 2;
+        var textRenderer = client.textRenderer;
+        int x = (getBaseWidth() - GuiUtils.getWidth(text)) / 2;
+        int y = (getBaseHeight() - textRenderer.fontHeight) / 2;
 
-        graphics.text(
-                LetheClient.MC.font,
-                component,
+        context.drawText(
+                textRenderer,
+                text,
                 x,
                 y,
-                getTextColor()
+                getTextColor(),
+                false
         );
     }
 }

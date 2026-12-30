@@ -1,16 +1,18 @@
 package me.starletboh.lethe.client.mods.custom;
 
-import me.starletboh.lethe.client.LetheClient;
-import me.starletboh.lethe.client.mods.*;
+import me.starletboh.lethe.client.mods.HudMod;
+import me.starletboh.lethe.client.mods.ModSettings;
+import me.starletboh.lethe.client.mods.SettingInfo;
 import me.starletboh.lethe.client.render.GuiUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.text.Text;
 
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
 
-public class CpsMod extends HudMod implements HudRenderable {
+public class CpsMod extends HudMod {
 
     public enum DisplayMode {
         LEFT_ONLY,
@@ -50,7 +52,6 @@ public class CpsMod extends HudMod implements HudRenderable {
         rightClicks.clear();
     }
 
-
     public void registerLeftClick() {
         leftClicks.addLast(System.currentTimeMillis());
     }
@@ -84,27 +85,30 @@ public class CpsMod extends HudMod implements HudRenderable {
     }
 
     @Override
-    protected void renderContent(GuiGraphicsExtractor graphicsExtractor) {
+    protected void renderContent(DrawContext context) {
         cleanClicks();
 
-        String text = getDisplayText();
+        MinecraftClient client = MinecraftClient.getInstance();
+        String label = getDisplayText();
 
-        Component component = getFont()
-                ? GuiUtils.styled(text)
-                : Component.literal(text);
+        Text text = getFont()
+                ? GuiUtils.styled(label)
+                : Text.literal(label);
 
-        int textWidth = GuiUtils.getWidth(component);
-        int textHeight = LetheClient.MC.font.lineHeight;
+        var textRenderer = client.textRenderer;
+        int textWidth = GuiUtils.getWidth(text);
+        int textHeight = textRenderer.fontHeight;
 
         int x = (getBaseWidth() - textWidth) / 2;
         int y = (getBaseHeight() - textHeight) / 2;
 
-        graphicsExtractor.text(
-                LetheClient.MC.font,
-                component,
+        context.drawText(
+                textRenderer,
+                text,
                 x,
                 y,
-                getTextColor()
+                getTextColor(),
+                false
         );
     }
 }

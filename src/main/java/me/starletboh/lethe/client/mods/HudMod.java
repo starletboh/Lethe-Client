@@ -1,42 +1,39 @@
 package me.starletboh.lethe.client.mods;
 
 import me.starletboh.lethe.client.render.GuiUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import me.starletboh.lethe.client.render.RoundedRectState;
+import net.minecraft.client.gui.DrawContext;
+import org.joml.Matrix3x2fStack;
 
-public abstract class HudMod extends Mod implements HudRenderable{
+public abstract class HudMod extends Mod implements HudRenderable {
 
-
-
-    protected HudMod(String name, String id, ModSettings settings, Category category, int x, int y, int width, int height, boolean bg, int bgColor, int textColor, boolean useCustomFont, int scale) {
+    protected HudMod(String name, String id, ModSettings settings, Category category,
+                     int x, int y, int width, int height, boolean bg, int bgColor,
+                     int textColor, boolean useCustomFont, int scale) {
         super(name, id, settings, category);
-        settings.set("x",x);
-        settings.set("y",y);
-        settings.set("width",width);
-        settings.set("height",height);
-        settings.set("scale",scale);
+        settings.set("x", x);
+        settings.set("y", y);
+        settings.set("width", width);
+        settings.set("height", height);
+        settings.set("scale", scale);
         settings.set("background", bg);
         settings.set("bgColor", bgColor);
         settings.set("textColor", textColor);
         settings.set("useCustomFont", useCustomFont);
+
         addOption(new SettingInfo.Slider("scale", 1, 10));
-
-
         addOption(new SettingInfo.Toggle("background"));
         addOption(new SettingInfo.Toggle("useCustomFont"));
-
         addOption(new SettingInfo.ColorInput("bgColor"));
         addOption(new SettingInfo.ColorInput("textColor"));
-
-
     }
-
 
     public void setTextColor(int textColor) {
         getSettings().set("textColor", textColor);
     }
 
     public int getTextColor() {
-        return  getSettings().getInt("textColor", 0xFFFFFFFF);
+        return getSettings().getInt("textColor", 0xFFFFFFFF);
     }
 
     public boolean getFont() {
@@ -50,25 +47,31 @@ public abstract class HudMod extends Mod implements HudRenderable{
     public void setX(int x) {
         getSettings().set("x", x);
     }
+
     public void setY(int y) {
         getSettings().set("y", y);
     }
+
     public void setWidth(int width) {
         getSettings().set("width", width);
     }
+
     public void setHeight(int height) {
         getSettings().set("height", height);
     }
+
     public void setBg(boolean background) {
         getSettings().set("background", background);
     }
 
-    public float getScale(){
+    public float getScale() {
         return getSettings().getInt("scale", 1);
     }
+
     public void setScale(float scale) {
         getSettings().set("scale", scale);
     }
+
     public void setBgColor(int bgColor) {
         getSettings().set("bgColor", bgColor);
     }
@@ -82,53 +85,49 @@ public abstract class HudMod extends Mod implements HudRenderable{
     }
 
     public boolean getBg() {
-        return  getSettings().getBoolean("background", false);
+        return getSettings().getBoolean("background", false);
     }
 
     public int getBgColor() {
-        return  getSettings().getInt("bgColor", 0x000000FF);
+        return getSettings().getInt("bgColor", 0x000000FF);
     }
 
     public int getY() {
-        return  getSettings().getInt("y", 0);
+        return getSettings().getInt("y", 0);
     }
 
-
     public int getX() {
-        return  getSettings().getInt("x", 0);
+        return getSettings().getInt("x", 0);
     }
 
     public int getWidth() {
-        return  getSettings().getInt("width", 20);
+        return getSettings().getInt("width", 20);
     }
 
     public int getHeight() {
-        return  getSettings().getInt("height", 30);
+        return getSettings().getInt("height", 30);
     }
 
     @Override
-    public final void renderHud(GuiGraphicsExtractor graphics) {
-        var pose = graphics.pose();
-
-        pose.pushMatrix();
-
+    public final void renderHud(DrawContext context) {
+        Matrix3x2fStack matrices = context.getMatrices();
+        matrices.pushMatrix();
         try {
-            pose.translate(getX(), getY());
-            pose.scale(getScale(), getScale());
+            float scale = getScale();
+            matrices.translate(getX(), getY());
+            matrices.scale(scale, scale);
 
-            renderBackground(graphics);
-            renderContent(graphics);
-
+            renderBackground(context);
+            renderContent(context);
         } finally {
-            pose.popMatrix();
+            matrices.popMatrix();
         }
-
     }
 
-    private void renderBackground(GuiGraphicsExtractor graphics) {
+    private void renderBackground(DrawContext context) {
         if (getBg()) {
-            GuiUtils.drawRoundedRect(
-                    graphics,
+            RoundedRectState.draw(
+                    context,
                     0, 0,
                     getBaseWidth(),
                     getBaseHeight(),
@@ -137,8 +136,6 @@ public abstract class HudMod extends Mod implements HudRenderable{
             );
         }
     }
-    protected abstract void renderContent(GuiGraphicsExtractor graphicsExtractor);
 
-
-
+    protected abstract void renderContent(DrawContext context);
 }

@@ -1,20 +1,18 @@
-
 package me.starletboh.lethe.client.mods.custom;
 
-import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.HudMod;
-import me.starletboh.lethe.client.mods.HudRenderable;
 import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.mods.SettingInfo;
 import me.starletboh.lethe.client.render.GuiUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.text.Text;
 
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 
-public class LocalTimeMod extends HudMod implements HudRenderable {
+public class LocalTimeMod extends HudMod {
 
     public enum FORMAT {
         TWELVE_HOUR,
@@ -22,7 +20,7 @@ public class LocalTimeMod extends HudMod implements HudRenderable {
     }
 
     private String cachedTime = "";
-    private Component cachedComponent;
+    private Text cachedText;
 
     private FORMAT cachedFormat;
     private boolean cachedFont;
@@ -53,13 +51,10 @@ public class LocalTimeMod extends HudMod implements HudRenderable {
         return settings;
     }
 
-
-
     @Override
     protected void onDisable() {
-
         cachedTime = "";
-        cachedComponent = null;
+        cachedText = null;
     }
 
     private void updateCache() {
@@ -71,11 +66,8 @@ public class LocalTimeMod extends HudMod implements HudRenderable {
         boolean useFont = getFont();
 
         DateTimeFormatter formatter = switch (format) {
-            case TWELVE_HOUR ->
-                    DateTimeFormatter.ofPattern("hh:mm a");
-
-            case TWENTY_FOUR_HOUR ->
-                    DateTimeFormatter.ofPattern("HH:mm");
+            case TWELVE_HOUR -> DateTimeFormatter.ofPattern("hh:mm a");
+            case TWENTY_FOUR_HOUR -> DateTimeFormatter.ofPattern("HH:mm");
         };
 
         String time = ZonedDateTime.now().format(formatter);
@@ -83,7 +75,7 @@ public class LocalTimeMod extends HudMod implements HudRenderable {
         if (time.equals(cachedTime)
                 && format == cachedFormat
                 && useFont == cachedFont
-                && cachedComponent != null) {
+                && cachedText != null) {
             return;
         }
 
@@ -91,27 +83,29 @@ public class LocalTimeMod extends HudMod implements HudRenderable {
         cachedFormat = format;
         cachedFont = useFont;
 
-        cachedComponent = useFont
+        cachedText = useFont
                 ? GuiUtils.styled(time)
-                : Component.literal(time);
+                : Text.literal(time);
     }
 
     @Override
-    protected void renderContent(GuiGraphicsExtractor graphics) {
+    protected void renderContent(DrawContext context) {
         updateCache();
 
-        var font = LetheClient.MC.font;
+        MinecraftClient client = MinecraftClient.getInstance();
+        var textRenderer = client.textRenderer;
 
-        int textWidth = GuiUtils.getWidth(cachedComponent);
+        int textWidth = GuiUtils.getWidth(cachedText);
         int x = (getBaseWidth() - textWidth) / 2;
-        int y = (getBaseHeight() - font.lineHeight) / 2;
+        int y = (getBaseHeight() - textRenderer.fontHeight) / 2;
 
-        graphics.text(
-                font,
-                cachedComponent,
+        context.drawText(
+                textRenderer,
+                cachedText,
                 x,
                 y,
-                getTextColor()
+                getTextColor(),
+                false
         );
     }
 }

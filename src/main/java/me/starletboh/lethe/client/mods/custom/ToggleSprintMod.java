@@ -1,11 +1,15 @@
 package me.starletboh.lethe.client.mods.custom;
 
-import me.starletboh.lethe.client.LetheClient;
-import me.starletboh.lethe.client.mods.*;
+import me.starletboh.lethe.client.mods.HudMod;
+import me.starletboh.lethe.client.mods.HudRenderable;
+import me.starletboh.lethe.client.mods.ModSettings;
+import me.starletboh.lethe.client.mods.SettingInfo;
 import me.starletboh.lethe.client.render.GuiUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.block.Blocks;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.text.Text;
 
 import java.util.Arrays;
 
@@ -15,14 +19,14 @@ public class ToggleSprintMod extends HudMod implements HudRenderable {
         DETAILED,
         BRACKETED
     }
+
     public ToggleSprintMod() {
-        super("Toggle Sprint", "toggle_sprint", defaultSettings(), Category.UTILITY, 40, 40, 50, 15, false, 0x00000000, 0xFFFFFFFF, false, 1);
+        super("Toggle Sprint", "toggle_sprint", defaultSettings(), Category.UTILITY,
+                40, 40, 50, 15, false, 0x00000000, 0xFFFFFFFF, false, 1);
         addOption(new SettingInfo.Toggle("showStatus"));
         addOption(new SettingInfo.Toggle("toggleSneak"));
         addOption(new SettingInfo.Choice("displayMode",
                 Arrays.stream(DisplayMode.values()).map(Enum::name).toList()));
-
-
     }
 
     private static ModSettings defaultSettings() {
@@ -35,74 +39,77 @@ public class ToggleSprintMod extends HudMod implements HudRenderable {
 
     @Override
     protected void onEnable() {
-        LetheClient.MC.options.toggleSprint().set(true);
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.options == null) return;
 
-        LetheClient.MC.options.toggleCrouch().set(
+        client.options.getSprintToggled().setValue(true);
+        client.options.getSneakToggled().setValue(
                 getSettings().getBoolean("toggleSneak", false)
         );
     }
 
     @Override
     public void tick() {
-        LetheClient.MC.options.toggleSprint().set(true);
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.options == null) return;
 
-        LetheClient.MC.options.toggleCrouch().set(
+        client.options.getSprintToggled().setValue(true);
+        client.options.getSneakToggled().setValue(
                 getSettings().getBoolean("toggleSneak", false)
         );
     }
 
     @Override
     protected void onDisable() {
-        LetheClient.MC.options.toggleSprint().set(false);
-        LetheClient.MC.options.toggleCrouch().set(false);
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.options == null) return;
+
+        client.options.getSprintToggled().setValue(false);
+        client.options.getSneakToggled().setValue(false);
     }
 
     private String format(String state) {
         return switch (getSettings().getEnum("displayMode", DisplayMode.BRACKETED)) {
-            case DisplayMode.SIMPLE -> state.replace("/Toggled", "");
-            case DisplayMode.BRACKETED -> "[" + state.replace("/Toggled", " Toggled") + "]";
-            case DisplayMode.DETAILED -> (state.equals("Sprint/Toggled")) ? "Sprinting (Toggled)" : state;
+            case SIMPLE -> state.replace("/Toggled", "");
+            case BRACKETED -> "[" + state.replace("/Toggled", " Toggled") + "]";
+            case DETAILED -> state.equals("Sprint/Toggled") ? "Sprinting (Toggled)" : state;
         };
     }
 
-
     @Override
-    protected void renderContent(GuiGraphicsExtractor graphicsExtractor) {
+    protected void renderContent(DrawContext context) {
         if (!getSettings().getBoolean("showStatus", false)) return;
-        if (LetheClient.MC.player == null) return;
+
+        MinecraftClient client = MinecraftClient.getInstance();
+        ClientPlayerEntity player = client.player;
+        if (player == null) return;
 
         String state = "";
+        double horizontalSpeedSq = player.getVelocity().horizontalLengthSquared();
 
-        if (LetheClient.MC.player.isCrouching()) {
+        if (player.isSneaking()) {
             state = "Crouching";
-        } else if (LetheClient.MC.player.hasMovedHorizontallyRecently()
-                && LetheClient.MC.player.moveDist > 2) {
+        } else if (player.isSprinting() || horizontalSpeedSq > 0.0025) {
             state = "Sprinting";
-        } else if (LetheClient.MC.player.isCreative()
-                && LetheClient.MC.player.flyDist > 2 && LetheClient.MC.player.getBlockStateOn().is(Blocks.AIR)) {
+        } else if (player.getAbilities().creativeMode
+                && player.getAbilities().flying
+                && player.getEntityWorld().getBlockState(player.getBlockPos().down()).isOf(Blocks.AIR)) {
             state = "Flying";
         }
 
         if (state.isEmpty()) return;
 
-        String state2 = format(state);
+        String formatted = format(state);
+        Text text = getFont()
+                ? GuiUtils.styled(formatted)
+                : Text.literal(formatted);
 
-        Component component = getFont()
-                ? GuiUtils.styled(state2)
-                : Component.literal(state2);
-
-        int textWidth = GuiUtils.getWidth(component);
-        int textHeight = LetheClient.MC.font.lineHeight;
+        int textWidth = GuiUtils.getWidth(text);
+        int textHeight = client.textRenderer.fontHeight;
 
         int x = (getBaseWidth() - textWidth) / 2;
         int y = (getBaseHeight() - textHeight) / 2;
 
-        graphicsExtractor.text(
-                LetheClient.MC.font,
-                component,
-                x,
-                y,
-                getTextColor()
-        );
+        context.drawText(client.textRenderer, text, x, y, getTextColor(), false);
     }
 }

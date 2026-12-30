@@ -1,7 +1,5 @@
-
 package me.starletboh.lethe.client.screen.mod;
 
-import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.Mod;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.render.RoundedRectState;
@@ -9,14 +7,13 @@ import me.starletboh.lethe.client.screen.Theme;
 import me.starletboh.lethe.client.screen.widgets.CategoryButton;
 import me.starletboh.lethe.client.screen.widgets.IconButton;
 import me.starletboh.lethe.client.screen.widgets.ModWidget;
-
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.layouts.FrameLayout;
-import net.minecraft.client.gui.layouts.GridLayout;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
-
-import org.jspecify.annotations.NonNull;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.gui.widget.GridWidget;
+import net.minecraft.client.gui.widget.SimplePositioningWidget;
+import net.minecraft.text.Text;
 
 import static me.starletboh.lethe.client.render.GuiUtils.styled;
 
@@ -31,7 +28,7 @@ public class ModMenuScreen extends Screen {
 
     private final Screen parent;
 
-    public ModMenuScreen(Component title, Screen parent) {
+    public ModMenuScreen(Text title, Screen parent) {
         super(title);
         this.parent = parent;
     }
@@ -40,53 +37,56 @@ public class ModMenuScreen extends Screen {
     protected void init() {
         createCategories();
         createMods();
-//        addRenderableWidget(CategoryButton.builder(Component.literal("EDIT HUD"),
-//                        () -> LetheClient.setScreen(new HudEditorScreen(this)))
-//                .pos(10, 10).build());
     }
 
     private void createCategories() {
-        GridLayout gridLayout = new GridLayout();
-        gridLayout.defaultCellSetting().padding(10, 15);
+        GridWidget gridLayout = new GridWidget();
+        gridLayout.getMainPositioner().margin(10, 15);
 
-        GridLayout.RowHelper helper = gridLayout.createRowHelper(5);
+        GridWidget.Adder adder = gridLayout.createAdder(5);
 
-        helper.addChild(createCategoryButton("ALL", Mod.Category.ALL));
-        helper.addChild(createCategoryButton("COMBAT", Mod.Category.COMBAT));
-        helper.addChild(createCategoryButton("UTILITY", Mod.Category.UTILITY));
-        helper.addChild(new IconButton(0, 0, "profiles", Component.empty(),
-                () -> LetheClient.setScreen(
+        adder.add(createCategoryButton("ALL", Mod.Category.ALL));
+        adder.add(createCategoryButton("COMBAT", Mod.Category.COMBAT));
+        adder.add(createCategoryButton("UTILITY", Mod.Category.UTILITY));
+        adder.add(new IconButton(0, 0, "profiles", Text.empty(),
+                () -> MinecraftClient.getInstance().setScreen(
                         new ProfileScreen(styled("Profiles"), this)
                 ), styled("Profile Manager"), true));
-        helper.addChild(new IconButton(0, 0, "edit", Component.empty(),
-                () -> LetheClient.setScreen(new HudEditorScreen(this)
+        adder.add(new IconButton(0, 0, "edit", Text.empty(),
+                () -> MinecraftClient.getInstance().setScreen(
+                        new HudEditorScreen(this)
                 ), styled("Edit HUD"), true));
 
+        gridLayout.refreshPositions();
 
-        gridLayout.arrangeElements();
+        SimplePositioningWidget.setPos(
+                gridLayout, 0, -gridLayout.getHeight() - 20, this.width, this.height, 0.5F, 0.25F
+        );
 
-        FrameLayout.alignInRectangle(gridLayout, 0, -gridLayout.getHeight() - 20, this.width, this.height, 0.5F, 0.25F);
-
-        gridLayout.visitWidgets(this::addRenderableWidget);
+        gridLayout.forEachElement(element -> {
+            if (element instanceof ClickableWidget widget) {
+                addDrawableChild(widget);
+            }
+        });
     }
 
     private CategoryButton createCategoryButton(String name, Mod.Category selectedCategory) {
         return CategoryButton.builder(
-                Component.literal(name),
+                Text.literal(name),
                 () -> {
                     if (category != selectedCategory) {
                         category = selectedCategory;
-                        rebuildWidgets();
+                        clearAndInit();
                     }
                 }
         ).build();
     }
 
     private void createMods() {
-        GridLayout gridLayout = new GridLayout();
-        gridLayout.defaultCellSetting().padding(10, 5);
+        GridWidget gridLayout = new GridWidget();
+        gridLayout.getMainPositioner().margin(10, 5);
 
-        GridLayout.RowHelper helper = gridLayout.createRowHelper(5);
+        GridWidget.Adder adder = gridLayout.createAdder(5);
 
         int cardWidth = 0;
         for (Mod mod : ModManager.getRegisteredMods()) {
@@ -95,15 +95,21 @@ public class ModMenuScreen extends Screen {
 
         for (Mod mod : ModManager.getRegisteredMods()) {
             if (category == Mod.Category.ALL || mod.getCategory() == category) {
-                helper.addChild(ModWidget.builder(mod).width(cardWidth).build());
+                adder.add(ModWidget.builder(mod).width(cardWidth).build());
             }
         }
 
-        gridLayout.arrangeElements();
+        gridLayout.refreshPositions();
 
-        FrameLayout.alignInRectangle(gridLayout, 0, 0, this.width, this.height, 0.5F, 0.25F);
+        SimplePositioningWidget.setPos(
+                gridLayout, 0, 0, this.width, this.height, 0.5F, 0.25F
+        );
 
-        gridLayout.visitWidgets(this::addRenderableWidget);
+        gridLayout.forEachElement(element -> {
+            if (element instanceof ClickableWidget widget) {
+                addDrawableChild(widget);
+            }
+        });
 
         gridWidth = gridLayout.getWidth();
         gridHeight = gridLayout.getHeight();
@@ -112,17 +118,19 @@ public class ModMenuScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        RoundedRectState.draw(graphics, gridX - 5, gridY, gridWidth + 10, gridHeight, Theme.RADIUS, Theme.BG);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        int x = gridX - 5;
+        int w = gridWidth + 10;
 
-        RoundedRectState.border(graphics, gridX - 5, gridY, gridWidth + 10, gridHeight, Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
+        RoundedRectState.draw(context, x, gridY, w, gridHeight, Theme.RADIUS, Theme.BG);
+        RoundedRectState.border(context, x, gridY, w, gridHeight, Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, deltaTicks);
     }
 
     @Override
-    public void onClose() {
+    public void close() {
         ModManager.save();
-        LetheClient.setScreen(this.parent);
+        MinecraftClient.getInstance().setScreen(this.parent);
     }
 }

@@ -2,24 +2,24 @@ package me.starletboh.lethe.client.screen.widgets;
 
 import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.screen.Theme;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.text.Text;
+import org.joml.Matrix3x2fStack;
 
-public class PopupButton extends AbstractWidget {
+public class PopupButton extends ClickableWidget {
     public interface Preview {
-        void draw(GuiGraphicsExtractor g, int x, int y);
+        void draw(DrawContext context, int x, int y);
     }
 
     private final Runnable open;
     private final Preview preview;
     private final int previewW, previewH;
 
-    public PopupButton(Component label, Runnable open, int previewW, int previewH, Preview preview) {
+    public PopupButton(Text label, Runnable open, int previewW, int previewH, Preview preview) {
         super(0, 0, 200, 20, label);
         this.open = open;
         this.previewW = previewW;
@@ -28,30 +28,39 @@ public class PopupButton extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        RoundedRectState.draw(g, getX(), getY(), width, height, Theme.RADIUS,
+    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        int x = getX();
+        int y = getY();
+
+        RoundedRectState.draw(context, x, y, width, height, Theme.RADIUS,
                 isHovered() ? Theme.BG_HOVER : Theme.BG);
-        RoundedRectState.border(g, getX(), getY(), width, height, Theme.RADIUS, 1, Theme.BORDER);
-        g.centeredText(Minecraft.getInstance().font, getMessage(),
-                getX() + width / 2, getY() + 6, Theme.TEXT);
+        RoundedRectState.border(context, x, y, width, height, Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
 
-        if (isHovered()) {
+        context.drawCenteredTextWithShadow(
+                MinecraftClient.getInstance().textRenderer,
+                getMessage(),
+                x + width / 2,
+                y + 6,
+                Theme.TEXT
+        );
 
-            g.pose().pushMatrix();
-            g.pose().translate(getRight() - 20, getY() + 2);
-            g.pose().scale(16f / previewW, 16f / previewH);
-            preview.draw(g, 0, 0);
-            g.pose().popMatrix();
+        if (isHovered() && preview != null) {
+            Matrix3x2fStack matrices = context.getMatrices();
+            matrices.pushMatrix();
+            matrices.translate(getRight() - 20, y + 2);
+            matrices.scale(16.0F / previewW, 16.0F / previewH);
+            preview.draw(context, 0, 0);
+            matrices.popMatrix();
         }
     }
 
     @Override
-    public void onClick(@NonNull MouseButtonEvent event, boolean doubleClick) {
+    public void onClick(Click click, boolean doubled) {
         open.run();
     }
 
     @Override
-    protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
-        defaultButtonNarrationText(output);
+    protected void appendClickableNarrations(NarrationMessageBuilder builder) {
+        appendDefaultNarrations(builder);
     }
 }

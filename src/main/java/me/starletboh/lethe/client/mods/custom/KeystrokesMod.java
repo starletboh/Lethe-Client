@@ -1,14 +1,15 @@
 package me.starletboh.lethe.client.mods.custom;
 
-import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.HudMod;
 import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.mods.SettingInfo;
 import me.starletboh.lethe.client.render.GuiUtils;
 import me.starletboh.lethe.client.render.RoundedRectState;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.text.Text;
 
 public class KeystrokesMod extends HudMod {
 
@@ -26,39 +27,43 @@ public class KeystrokesMod extends HudMod {
     }
 
     @Override
-    protected void renderContent(GuiGraphicsExtractor g) {
-        var options = LetheClient.MC.options;
-        int x = 0; int y = 0;
+    protected void renderContent(DrawContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        GameOptions options = client.options;
+        if (options == null) return;
 
+        int x = 0;
+        int y = 0;
 
-        key(g, options.keyUp, label(options.keyUp), x + 22, y, 20, 20);
+        key(context, client, options.forwardKey, label(options.forwardKey), x + 22, y, 20, 20);
 
+        key(context, client, options.leftKey, label(options.leftKey), x, y + 22, 20, 20);
+        key(context, client, options.backKey, label(options.backKey), x + 22, y + 22, 20, 20);
+        key(context, client, options.rightKey, label(options.rightKey), x + 44, y + 22, 20, 20);
 
-        key(g, options.keyLeft, label(options.keyLeft), x, y + 22, 20, 20);
-        key(g, options.keyDown, label(options.keyDown), x + 22, y + 22, 20, 20);
-        key(g, options.keyRight, label(options.keyRight), x + 44, y + 22, 20, 20);
+        key(context, client, options.attackKey, "LMB", x, y + 44, 31, 14);
+        key(context, client, options.useKey, "RMB", x + 33, y + 44, 31, 14);
 
-
-        key(g, options.keyAttack, "LMB", x, y + 44, 31, 14);
-        key(g, options.keyUse, "RMB", x + 33, y + 44, 31, 14);
-
-
-        key(g, options.keyJump, "---", x, y + 60, 64, 10);
+        key(context, client, options.jumpKey, "---", x, y + 60, 64, 10);
     }
 
-    private static String label(KeyMapping key) {
-        return key.getTranslatedKeyMessage().getString().toUpperCase();
+    private static String label(KeyBinding key) {
+        return key.getBoundKeyLocalizedText().getString().toUpperCase();
     }
 
-    private void key(GuiGraphicsExtractor g, KeyMapping key, String text, int x, int y, int w, int h) {
-        boolean down = key.isDown();
+    private void key(DrawContext context, MinecraftClient client, KeyBinding key, String text,
+                     int x, int y, int w, int h) {
+        boolean down = key.isPressed();
         int fill = down ? getSettings().getInt("pressedColor", 0xC0FFFFFF) : getBgColor();
         int textColor = down ? 0xFF000000 : getTextColor();
 
-        RoundedRectState.draw(g, x, y, w, h, 3, fill);
+        RoundedRectState.draw(context, x, y, w, h, 3, fill);
 
-        var font = LetheClient.MC.font;
-        Component component = getFont() ? GuiUtils.styled(text) : Component.literal(text);
-        g.text(font, component, x + (w - font.width(component)) / 2, y + (h - 8) / 2, textColor, false);
+        var textRenderer = client.textRenderer;
+        Text labelText = getFont() ? GuiUtils.styled(text) : Text.literal(text);
+        int textX = x + (w - textRenderer.getWidth(labelText)) / 2;
+        int textY = y + (h - 8) / 2;
+
+        context.drawText(textRenderer, labelText, textX, textY, textColor, false);
     }
 }

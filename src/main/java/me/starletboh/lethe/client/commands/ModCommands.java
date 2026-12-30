@@ -1,40 +1,38 @@
 package me.starletboh.lethe.client.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import me.starletboh.lethe.client.network.BlockListPayload;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.CommandBuildContext;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.command.CommandRegistryAccess;
 import org.jspecify.annotations.NonNull;
+
+import java.util.List;
 
 public class ModCommands implements ClientCommandRegistrationCallback {
 
     public static void registerAll() {
-
-////        OLD MOD TOGGLING --DISCARDED--
-//        ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
-//                dispatcher.register(
-//                        ClientCommands.literal("modt")
-//                                .then(ClientCommands.argument("modId", StringArgumentType.string())
-//                                        .executes(ModToggle::run))
-//                )
-//        );
-////        TESTING CHANNEL
-//        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->
-//                dispatcher.register(Commands.literal("ltblock")
-//                        .then(Commands.argument("id", StringArgumentType.word())
-//                                .executes(context -> {
-//                                    ServerPlayNetworking.send(
-//                                            context.getSource().getPlayerOrException(),
-//                                            new BlockListPayload(List.of(context.getArgument("id", String.class))));
-//                                    return 1;
-//                                }))));
+        ClientCommandRegistrationCallback.EVENT.register(new ModCommands());
     }
 
     @Override
     public void register(
             @NonNull CommandDispatcher<FabricClientCommandSource> dispatcher,
-            @NonNull CommandBuildContext buildContext
+            @NonNull CommandRegistryAccess registryAccess
     ) {
 
+
+//        dispatcher.register(
+//                ClientCommandManager.literal("ltblock")
+//                        .then(ClientCommandManager.argument("id", StringArgumentType.word())
+//                                .executes(context -> {
+//                                    String id = StringArgumentType.getString(context, "id");
+//                                    ClientPlayNetworking.send(new BlockListPayload(List.of(id)));
+//                                    return 1;
+//                                }))
+//        );
     }
 }

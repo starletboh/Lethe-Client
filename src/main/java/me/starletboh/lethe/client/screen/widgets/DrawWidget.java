@@ -1,18 +1,17 @@
 package me.starletboh.lethe.client.screen.widgets;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.NonNull;
+import me.starletboh.lethe.client.render.RoundedRectState;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.text.Text;
 
 import java.util.Arrays;
 import java.util.function.Consumer;
 
-public class DrawWidget extends AbstractWidget {
+public class DrawWidget extends ClickableWidget {
     private static final int MAX_GRID = 112, GAP = 6;
-
 
     private static int brush = 0xFFFFFFFF;
 
@@ -24,17 +23,17 @@ public class DrawWidget extends AbstractWidget {
     private boolean painting, erasing;
     private int lastCol, lastRow;
 
-    public DrawWidget(Component label, int[][] source, Consumer<int[][]> onChange) {
+    public DrawWidget(Text label, int[][] source, Consumer<int[][]> onChange) {
         super(0, 0, 0, 0, label);
         this.cells = copy(source);
         this.rows = cells.length;
         this.cols = cells[0].length;
         this.cell = Math.max(2, MAX_GRID / Math.max(rows, cols));
         this.onChange = onChange;
-        this.picker = new ColorPickerWidget(Component.literal("Brush"), brush, c -> brush = c);
+        this.picker = new ColorPickerWidget(Text.literal("Brush"), brush, c -> brush = c);
 
-        this.width = Math.max(picker.getWidth(), cols * cell) + picker.getWidth() + 5*GAP;
-        this.height = rows * cell + 3*GAP ;
+        this.width = Math.max(picker.getWidth(), cols * cell) + picker.getWidth() + 5 * GAP;
+        this.height = rows * cell + 3 * GAP;
     }
 
     private static int[][] copy(int[][] source) {
@@ -42,7 +41,7 @@ public class DrawWidget extends AbstractWidget {
     }
 
     private void placePicker() {
-        picker.setPosition(getX()+ rows * cell + 12*GAP, getY()) ;
+        picker.setPosition(getX() + rows * cell + 12 * GAP, getY());
     }
 
     private int colAt(double x) { return (int) Math.floor((x - getX()) / cell); }
@@ -53,30 +52,33 @@ public class DrawWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
                 int x = getX() + col * cell, y = getY() + row * cell;
-                g.fill(x, y, x + cell, y + cell, (row + col) % 2 == 0 ? 0xFF3A3A3A : 0xFF2A2A2A);
-                if (cells[row][col] != 0) g.fill(x, y, x + cell, y + cell, cells[row][col]);
+                RoundedRectState.draw(context, x, y, cell, cell, 0,
+                        (row + col) % 2 == 0 ? 0xFF3A3A3A : 0xFF2A2A2A);
+                if (cells[row][col] != 0) {
+                    RoundedRectState.draw(context, x, y, cell, cell, 0, cells[row][col]);
+                }
             }
         }
 
         placePicker();
-        picker.extractRenderState(g, mouseX, mouseY, a);
+        picker.render(context, mouseX, mouseY, deltaTicks);
     }
 
     @Override
-    public void onClick(@NonNull MouseButtonEvent event, boolean doubleClick) {
+    public void onClick(Click click, boolean doubled) {
         placePicker();
         painting = false;
 
-        if (picker.isMouseOver(event.x(), event.y())) {
-            picker.onClick(event, doubleClick);
+        if (picker.isMouseOver(click.x(), click.y())) {
+            picker.onClick(click, doubled);
             return;
         }
 
-        int col = colAt(event.x()), row = rowAt(event.y());
+        int col = colAt(click.x()), row = rowAt(click.y());
         if (!inGrid(col, row)) return;
 
         painting = true;
@@ -88,14 +90,13 @@ public class DrawWidget extends AbstractWidget {
     }
 
     @Override
-    public void onDrag(@NonNull MouseButtonEvent event, double dragX, double dragY) {
+    protected void onDrag(Click click, double dragX, double dragY) {
         if (!painting) {
-            picker.onDrag(event, dragX, dragY);
+            picker.mouseDragged(click, dragX, dragY);
             return;
         }
 
-        int col = colAt(event.x()), row = rowAt(event.y());
-
+        int col = colAt(click.x()), row = rowAt(click.y());
 
         int steps = Math.max(Math.abs(col - lastCol), Math.abs(row - lastRow));
         for (int i = 1; i <= steps; i++) {
@@ -110,9 +111,9 @@ public class DrawWidget extends AbstractWidget {
     }
 
     @Override
-    public void onRelease(@NonNull MouseButtonEvent event) {
+    public void onRelease(Click click) {
         painting = false;
-        picker.onRelease(event);
+        picker.onRelease(click);
     }
 
     private void paint(int col, int row) {
@@ -120,7 +121,7 @@ public class DrawWidget extends AbstractWidget {
     }
 
     @Override
-    protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
-        defaultButtonNarrationText(output);
+    protected void appendClickableNarrations(NarrationMessageBuilder builder) {
+        appendDefaultNarrations(builder);
     }
 }

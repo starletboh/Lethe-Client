@@ -1,18 +1,21 @@
 package me.starletboh.lethe.client.mods.custom;
 
-import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.HudMod;
 import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.mods.SettingInfo;
 import me.starletboh.lethe.client.render.GuiUtils;
 import me.starletboh.lethe.client.screen.mod.HudEditorScreen;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffectUtil;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.DrawContext;
+
+import net.minecraft.client.gui.hud.InGameHud;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffectUtil;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,52 +31,54 @@ public class PotionsMod extends HudMod {
                 false, 0x90000000, 0xFFFFFFFF, false, 1);
         addOption(new SettingInfo.Toggle("hideVanillaHUD"));
     }
+
     public boolean hidesVanilla() {
         return isEnabled() && getSettings().getBoolean("hideVanillaHUD", true);
     }
+
     private static ModSettings getDefaultSettings() {
         ModSettings modSettings = new ModSettings();
         modSettings.set("hideVanillaHUD", true);
         return modSettings;
     }
+
     @Override
-    protected void renderContent(GuiGraphicsExtractor g) {
-        var mc = LetheClient.MC;
-        List<MobEffectInstance> effects = new ArrayList<>();
-        if (mc.player != null) effects.addAll(mc.player.getActiveEffects());
+    protected void renderContent(DrawContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        List<StatusEffectInstance> effects = new ArrayList<>();
+        if (client.player != null) {
+            effects.addAll(client.player.getStatusEffects());
+        }
 
-
-        if (effects.isEmpty() && LetheClient.getScreen() instanceof HudEditorScreen) {
-            effects.add(new MobEffectInstance(MobEffects.SPEED, 1800, 1));
+        if (effects.isEmpty() && client.currentScreen instanceof HudEditorScreen) {
+            effects.add(new StatusEffectInstance(StatusEffects.SPEED, 1800, 1));
         }
 
         effects.sort(null);
-        float tickRate = mc.level != null ? mc.level.tickRateManager().tickrate() : 20f;
+        float tickRate = client.world != null ? client.world.getTickManager().getTickRate() : 20.0F;
 
         for (int i = 0; i < Math.min(effects.size(), MAX_ROWS); i++) {
-            MobEffectInstance effect = effects.get(i);
+            StatusEffectInstance effect = effects.get(i);
             int y = i * ROW;
 
-            g.blitSprite(RenderPipelines.GUI_TEXTURED,
-                    Gui.getMobEffectSprite(effect.getEffect()), 2, y + 2, 18, 18);
+            Identifier sprite = InGameHud.getEffectTexture(effect.getEffectType());
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED,sprite, 2, y + 2, 18, 18);
 
             int level = effect.getAmplifier();
             String levelText = level >= 0 && level < ROMAN.length
                     ? ROMAN[level] : String.valueOf(level + 1);
-            Component name = effect.getEffect().value().getDisplayName()
+            MutableText name = effect.getEffectType().value().getName()
                     .copy().append(" " + levelText);
 
-            draw(g, name, 24, y + 2);
-            draw(g, MobEffectUtil.formatDuration(effect, 1f, tickRate), 24, y + 12);
+            draw(context, client, name, 24, y + 2);
+            draw(context, client, StatusEffectUtil.getDurationText(effect, 1.0F, tickRate), 24, y + 12);
         }
     }
 
-
-
-    private void draw(GuiGraphicsExtractor g, Component text, int x, int y) {
-        Component shown = getFont()
-                ? text.copy().withStyle(style -> style.withFont(GuiUtils.FONT))
+    private void draw(DrawContext context, MinecraftClient client, Text text, int x, int y) {
+        Text shown = getFont()
+                ? text.copy().styled(style -> style.withFont(GuiUtils.FONT))
                 : text;
-        g.text(LetheClient.MC.font, shown, x, y, getTextColor());
+        context.drawText(client.textRenderer, shown, x, y, getTextColor(), false);
     }
 }

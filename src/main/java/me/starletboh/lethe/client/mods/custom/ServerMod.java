@@ -1,34 +1,37 @@
 package me.starletboh.lethe.client.mods.custom;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import me.starletboh.lethe.client.mods.HudMod;
-import me.starletboh.lethe.client.mods.HudRenderable;
 import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.render.GuiUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.network.ServerInfo;
+import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 
-import static me.starletboh.lethe.client.LetheClient.MC;
 import static me.starletboh.lethe.client.LetheClient.MOD_ID;
 
-public class ServerMod extends HudMod implements HudRenderable {
+public class ServerMod extends HudMod {
 
     private String cachedIp;
     private boolean cachedFont;
-    private Component cachedComponent;
+    private Text cachedText;
     private int iconWidth;
     private int iconHeight;
     private byte[] cachedIconBytes;
     private Identifier iconIdentifier;
-    private DynamicTexture iconTexture;
+    private NativeImageBackedTexture iconTexture;
+
     private static final Identifier SERVER_ICON =
-            Identifier.fromNamespaceAndPath(MOD_ID, "server_icon");
+            Identifier.of(MOD_ID, "server_icon");
+
     public ServerMod() {
         super(
                 "Server Showoff",
@@ -54,21 +57,17 @@ public class ServerMod extends HudMod implements HudRenderable {
 
         if (ip.equals(cachedIp)
                 && cachedFont == useFont
-                && cachedComponent != null) {
+                && cachedText != null) {
             return;
         }
 
         cachedIp = ip;
         cachedFont = useFont;
 
-        cachedComponent = useFont
+        cachedText = useFont
                 ? GuiUtils.styled(ip)
-                : Component.literal(ip);
+                : Text.literal(ip);
     }
-
-
-
-
 
     private void updateIconCache(byte[] icon) {
         if (Arrays.equals(cachedIconBytes, icon)) return;
@@ -80,25 +79,20 @@ public class ServerMod extends HudMod implements HudRenderable {
             return;
         }
 
-
         cachedIconBytes = icon.clone();
 
-        try {
-            NativeImage image = NativeImage.read(icon);
+        try (ByteArrayInputStream in = new ByteArrayInputStream(icon)) {
+            NativeImage image = NativeImage.read(in);
 
             iconWidth = image.getWidth();
             iconHeight = image.getHeight();
 
-            iconTexture = new DynamicTexture(
-                    () -> "lethe_server_icon",
-                    image
-            );
+            iconTexture = new NativeImageBackedTexture(image::toString,image);
 
-            MC.getTextureManager().register(SERVER_ICON, iconTexture);
+            MinecraftClient.getInstance().getTextureManager().registerTexture(SERVER_ICON, iconTexture);
             iconIdentifier = SERVER_ICON;
 
             System.out.println("Server icon loaded: " + iconWidth + "x" + iconHeight);
-
         } catch (IOException e) {
             System.err.println("Failed to decode server icon:");
             e.printStackTrace();
@@ -107,7 +101,7 @@ public class ServerMod extends HudMod implements HudRenderable {
 
     private void releaseIcon() {
         if (iconIdentifier != null) {
-            MC.getTextureManager().release(iconIdentifier);
+            MinecraftClient.getInstance().getTextureManager().destroyTexture(iconIdentifier);
         }
 
         iconIdentifier = null;
@@ -127,35 +121,29 @@ public class ServerMod extends HudMod implements HudRenderable {
         System.out.println(getName() + " disabled");
         releaseIcon();
         cachedIp = null;
-        cachedComponent = null;
+        cachedText = null;
     }
 
     @Override
-    protected void renderContent(GuiGraphicsExtractor graphicsExtractor) {
-        if (MC.player == null) return;
+    protected void renderContent(DrawContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null) return;
 
-        var server = MC.getCurrentServer();
+        ServerInfo server = client.getCurrentServerEntry();
 
         if (server == null) {
             releaseIcon();
             return;
         }
 
-        String ip = server.ip;
-
+        String ip = server.address;
         updateTextCache(ip);
 
-        byte[] icon = server.getIconBytes();
-
-        System.out.println(
-                icon == null
-                        ? "Server icon is NULL"
-                        : "Server icon bytes: " + icon.length
-        );
+        byte[] icon = server.getFavicon();
         updateIconCache(icon);
 
-        int textWidth = GuiUtils.getWidth(cachedComponent);
-        int textHeight = MC.font.lineHeight;
+        int textWidth = GuiUtils.getWidth(cachedText);
+        int textHeight = client.textRenderer.fontHeight;
 
         int iconSize = 16;
         int spacing = 4;
@@ -170,28 +158,19 @@ public class ServerMod extends HudMod implements HudRenderable {
 
         if (hasIcon) {
             int iconY = (getBaseHeight() - iconSize) / 2;
-
-            graphicsExtractor.blit(
-                    RenderPipelines.GUI_TEXTURED,
-                    iconIdentifier,
-                    x,
-                    iconY,
-                    0,
-                    0,
-                       16, 16, 16, 16 ,
-                    0xFFFFFFFF
-            );
+            context.drawTexture(RenderPipelines.GUI_TEXTURED,iconIdentifier, x, iconY, 0.0F, 0.0F, iconSize, iconSize, iconSize, iconSize);
         }
 
         int textX = x + (hasIcon ? iconSize + spacing : 0);
         int textY = (getBaseHeight() - textHeight) / 2;
 
-        graphicsExtractor.text(
-                MC.font,
-                cachedComponent,
+        context.drawText(
+                client.textRenderer,
+                cachedText,
                 textX,
                 textY,
-                getTextColor()
+                getTextColor(),
+                false
         );
     }
 }

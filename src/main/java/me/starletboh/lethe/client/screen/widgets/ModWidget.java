@@ -5,17 +5,17 @@ import me.starletboh.lethe.client.mods.Mod;
 import me.starletboh.lethe.client.network.BlockListPayload;
 import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.screen.Theme;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.input.MouseInput;
 
 import static me.starletboh.lethe.client.render.GuiUtils.styled;
 
-public class ModWidget extends AbstractWidget {
+public class ModWidget extends ClickableWidget {
     private static final int BLOCKED_COLOR = 0xFF555555;
 
     private final Mod mod;
@@ -30,17 +30,16 @@ public class ModWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int x = getX();
         int y = getY();
-        Font font = LetheClient.MC.font;
+        TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
 
-        RoundedRectState.draw(graphics, x, y, width, height, Theme.RADIUS,
-                isHovered() ? Theme.BG_HOVER : Theme.BG);
-        RoundedRectState.border(graphics, x, y, width, height, Theme.RADIUS, Theme.BORDER_THICKNESS,
+        RoundedRectState.draw(context, x, y, width, height, Theme.RADIUS, isHovered() ? Theme.BG_HOVER : Theme.BG);
+        RoundedRectState.border(context, x, y, width, height, Theme.RADIUS, Theme.BORDER_THICKNESS,
                 isHovered() ? Theme.BORDER_HOVER : Theme.BORDER);
 
-        graphics.centeredText(font, getMessage(), x + width / 2, y + 10, Theme.TEXT);
+        context.drawCenteredTextWithShadow(textRenderer, getMessage(), x + width / 2, y + 10, Theme.TEXT);
 
         String status;
         int statusColor;
@@ -55,27 +54,29 @@ public class ModWidget extends AbstractWidget {
             statusColor = Theme.DISABLED;
         }
 
-        RoundedRectState.draw(graphics, x + 6, y + height - 20, width - 12, 14, Theme.RADIUS, statusColor);
-        graphics.centeredText(font, styled(status), x + width / 2, y + height - 17, Theme.TEXT);
+        RoundedRectState.draw(context, x + 6, y + height - 20, width - 12, 14, Theme.RADIUS, statusColor);
+        context.drawCenteredTextWithShadow(textRenderer, styled(status), x + width / 2, y + height - 17, Theme.TEXT);
     }
 
     @Override
-    public void onClick(@NonNull MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
+    public void onClick(Click click, boolean doubled) {
+        int button = click.buttonInfo().button();
+        if (button == 0) {
             if (!isBlocked()) mod.toggle();
-        } else if (event.button() == 1) {
+        } else if (button == 1) {
+            MinecraftClient client = MinecraftClient.getInstance();
             mod.createSettingsScreen(LetheClient.getScreen());
         }
     }
 
     @Override
-    protected boolean isValidClickButton(MouseButtonInfo info) {
-        return info.button() == 0 || info.button() == 1;
+    protected boolean isValidClickButton(MouseInput input) {
+        return input.button() == 0 || input.button() == 1;
     }
 
     @Override
-    protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
-        defaultButtonNarrationText(output);
+    protected void appendClickableNarrations(NarrationMessageBuilder builder) {
+        appendDefaultNarrations(builder);
     }
 
     public static Builder builder(Mod mod) {
@@ -106,15 +107,15 @@ public class ModWidget extends AbstractWidget {
         }
 
         public ModWidget build() {
-            Font font = LetheClient.MC.font;
+            TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
 
-            int textWidth = font.width(styled(mod.getName()));
+            int textWidth = textRenderer.getWidth(styled(mod.getName()));
             for (String status : new String[]{"Enabled", "Disabled", "Blocked"}) {
-                textWidth = Math.max(textWidth, font.width(styled(status)));
+                textWidth = Math.max(textWidth, textRenderer.getWidth(styled(status)));
             }
 
             int finalWidth = width > 0 ? width : textWidth + PADDING * 2;
-            int height = font.lineHeight + 38;
+            int height = textRenderer.fontHeight + 38;
 
             return new ModWidget(x, y, finalWidth, height, mod);
         }

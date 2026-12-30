@@ -1,18 +1,13 @@
-
 package me.starletboh.lethe.client.screen.mod;
 
-import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.render.GuiUtils;
 import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.screen.Theme;
 import me.starletboh.lethe.client.screen.widgets.ButtonWidget;
-
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
-
-import org.jspecify.annotations.NonNull;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
 
 public class ConfirmDeleteProfileScreen extends Screen {
 
@@ -22,11 +17,8 @@ public class ConfirmDeleteProfileScreen extends Screen {
     private static final int PANEL_WIDTH = 230;
     private static final int PANEL_HEIGHT = 105;
 
-    public ConfirmDeleteProfileScreen(
-            String profile,
-            Screen parent
-    ) {
-        super(Component.literal("Delete Profile"));
+    public ConfirmDeleteProfileScreen(String profile, Screen parent) {
+        super(Text.literal("Delete Profile"));
         this.profile = profile;
         this.parent = parent;
     }
@@ -39,40 +31,38 @@ public class ConfirmDeleteProfileScreen extends Screen {
         int startX = centerX - 80;
         int buttonY = centerY + 18;
 
-        addRenderableWidget(ButtonWidget.builder(GuiUtils.styled("YES"), button -> {
-                            if (ModManager.deleteProfile(profile)) {
-                                if (parent instanceof ProfileScreen screen) {
-                                    screen.refreshProfiles();
-                                }
+        addDrawableChild(ButtonWidget.builder(GuiUtils.styled("YES"), button -> {
+            if (ModManager.deleteProfile(profile)) {
+                if (parent instanceof ProfileScreen screen) {
+                    screen.refreshProfiles();
+                }
+                close();
+            }
+        }).bounds(startX, buttonY, 75, 20).build());
 
-                                LetheClient.setScreen(parent);
-                            }}).bounds(startX, buttonY, 75, 20).build());
-
-        addRenderableWidget(ButtonWidget.builder(GuiUtils.styled("NO"), button -> LetheClient.setScreen(parent)).
-                bounds(startX + 85, buttonY, 75, 20).build());
+        addDrawableChild(ButtonWidget.builder(GuiUtils.styled("NO"), button -> close())
+                .bounds(startX + 85, buttonY, 75, 20).build());
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int x = (width - PANEL_WIDTH) / 2;
         int y = (height - PANEL_HEIGHT) / 2;
 
-        RoundedRectState.draw(graphics, x, y, PANEL_WIDTH, PANEL_HEIGHT, Theme.RADIUS, Theme.BG);
+        RoundedRectState.draw(context, x, y, PANEL_WIDTH, PANEL_HEIGHT, Theme.RADIUS, Theme.BG);
+        RoundedRectState.border(context, x, y, PANEL_WIDTH, PANEL_HEIGHT, Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
 
-        RoundedRectState.border(graphics, x, y, PANEL_WIDTH, PANEL_HEIGHT, Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Delete profile?"), width / 2, y + 12, Theme.TEXT);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(profile), width / 2, y + 27, Theme.TEXT);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("This cannot be undone!"), width / 2, y + 43, Theme.TEXT);
 
-        graphics.centeredText(font, Component.literal("Delete profile?"), width / 2, y + 12, Theme.TEXT);
-
-        graphics.centeredText(font, Component.literal(profile), width / 2, y + 27, Theme.TEXT);
-
-        graphics.centeredText(font, Component.literal("This cannot be undone!"), width / 2, y + 43, Theme.TEXT);
-
-
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, deltaTicks);
     }
 
     @Override
-    public void onClose() {
-        LetheClient.setScreen(parent);
+    public void close() {
+        if (client != null) {
+            client.setScreen(parent);
+        }
     }
 }

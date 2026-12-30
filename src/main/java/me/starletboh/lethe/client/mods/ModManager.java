@@ -1,22 +1,42 @@
 package me.starletboh.lethe.client.mods;
 
-import com.google.gson.*;
-import me.starletboh.lethe.client.LetheClient;
-import me.starletboh.lethe.client.mods.custom.*;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import me.starletboh.lethe.client.mods.custom.ArmorMod;
+import me.starletboh.lethe.client.mods.custom.CoordinatesMod;
+import me.starletboh.lethe.client.mods.custom.CpsMod;
+import me.starletboh.lethe.client.mods.custom.CrosshairMod;
+import me.starletboh.lethe.client.mods.custom.CrystalOptimizer;
+import me.starletboh.lethe.client.mods.custom.FPSMod;
+import me.starletboh.lethe.client.mods.custom.KeystrokesMod;
+import me.starletboh.lethe.client.mods.custom.LocalTimeMod;
+import me.starletboh.lethe.client.mods.custom.NametagMod;
+import me.starletboh.lethe.client.mods.custom.OverlaysFixMod;
+import me.starletboh.lethe.client.mods.custom.PingMod;
+import me.starletboh.lethe.client.mods.custom.PotionsMod;
+import me.starletboh.lethe.client.mods.custom.ServerMod;
+import me.starletboh.lethe.client.mods.custom.ToggleSprintMod;
+import me.starletboh.lethe.client.mods.custom.ZoomMod;
 import me.starletboh.lethe.client.screen.mod.HudEditorScreen;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
-import java.io.*;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static me.starletboh.lethe.client.LetheClient.*;
+import static me.starletboh.lethe.client.LetheClient.MOD_ID;
 
 public class ModManager {
 
@@ -27,60 +47,66 @@ public class ModManager {
     private static final Path PROFILE_CONFIG = CONFIG_DIR.resolve("profile.json");
     private static String activeProfile = "default";
 
-
     public static List<Mod> getRegisteredMods() {
         return registeredMods;
     }
 
     public static void registerHuds() {
-        for(Mod mod: registeredMods) {
-            if(mod instanceof HudMod) {
-                Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, mod.getId());
-                HudElementRegistry.addLast(id, (graphicsExtractor, deltaTracker) ->{
-                    if (mod.isActive() && !(LetheClient.getScreen() instanceof HudEditorScreen)) {
-                        ((HudMod) mod).renderHud(graphicsExtractor);
+        MinecraftClient client = MinecraftClient.getInstance();
+
+        for (Mod mod : registeredMods) {
+            if (mod instanceof HudMod hud) {
+                Identifier id = Identifier.of(MOD_ID, mod.getId());
+                HudElementRegistry.addLast(id, (context, tickCounter) -> {
+                    if (mod.isActive() && !(client.currentScreen instanceof HudEditorScreen)) {
+                        hud.renderHud(context);
                     }
-                } );
+                });
             }
         }
-        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (graphics, delta) -> {
+
+        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (context, tickCounter) -> {
             Mod mod = getModById("crosshair");
             if (mod instanceof CrosshairMod crosshair && crosshair.isActive()) {
-                crosshair.render(graphics);
+                crosshair.render(context);
             } else {
-                vanilla.extractRenderState(graphics, delta);
+                vanilla.render(context, tickCounter);
             }
         });
-        HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, vanilla -> (graphics, delta) -> {
+
+        HudElementRegistry.replaceElement(VanillaHudElements.STATUS_EFFECTS, vanilla -> (context, tickCounter) -> {
             boolean hide = getModById("potions") instanceof PotionsMod potions && potions.hidesVanilla();
-            if (!hide) vanilla.extractRenderState(graphics, delta);
-        });
-        HudElementRegistry.replaceElement(VanillaHudElements.MISC_OVERLAYS, vanilla -> (graphics, delta) -> {
-            OverlaysFixMod view = OverlaysFixMod.active();
-            boolean clear = view != null && view.isOptionActive("clearScreen")
-                    && !(MC.player != null && MC.player.isScoping());
-            if (!clear) vanilla.extractRenderState(graphics, delta);
+            if (!hide) {
+                vanilla.render(context, tickCounter);
+            }
         });
 
+        HudElementRegistry.replaceElement(VanillaHudElements.MISC_OVERLAYS, vanilla -> (context, tickCounter) -> {
+            OverlaysFixMod view = OverlaysFixMod.active();
+            boolean clear = view != null && view.isOptionActive("clearScreen")
+                    && !(client.player != null && client.player.isUsingSpyglass());
+            if (!clear) {
+                vanilla.render(context, tickCounter);
+            }
+        });
     }
+
     public static void register() {
         registerDefaults();
-        for(Mod mod: registeredMods) mod.getSettings().saveDefaults();
+        for (Mod mod : registeredMods) mod.getSettings().saveDefaults();
         load();
         registerHuds();
     }
 
-    private static void registerDefaults(){
+    private static void registerDefaults() {
         registeredMods.addAll(List.of(
                 new ToggleSprintMod(), new CrosshairMod(), new CoordinatesMod(),
-                new PingMod(),  new FPSMod(), new CrystalOptimizer(), new CpsMod(),
+                new PingMod(), new FPSMod(), new CrystalOptimizer(), new CpsMod(),
                 new ServerMod(), new LocalTimeMod(), new KeystrokesMod(),
                 new PotionsMod(), new ArmorMod(), new NametagMod(), new OverlaysFixMod(),
                 new ZoomMod()
-                ));
+        ));
     }
-
-
 
     public static <T extends Mod> @Nullable T getMod(Class<T> modClass) {
         for (Mod mod : registeredMods) {
@@ -90,14 +116,12 @@ public class ModManager {
         }
         return null;
     }
+
     public static void tick() {
-        for(Mod mod: registeredMods){
-            if(mod.isActive()) {
-
-
+        for (Mod mod : registeredMods) {
+            if (mod.isActive()) {
                 try {
                     mod.tick();
-
                 } catch (RuntimeException e) {
                     e.printStackTrace();
                 }
@@ -106,11 +130,10 @@ public class ModManager {
     }
 
     private static @Nullable Mod getModById(String id) {
-            Mod temp = null;
-            for(Mod mod: registeredMods){
-                if(mod.getId().equalsIgnoreCase(id)) temp  = mod;
-
-            }
+        Mod temp = null;
+        for (Mod mod : registeredMods) {
+            if (mod.getId().equalsIgnoreCase(id)) temp = mod;
+        }
         return temp;
     }
 
@@ -122,13 +145,9 @@ public class ModManager {
         }
     }
 
-
-
     private static Path getActiveProfilePath() {
         return PROFILES_DIR.resolve(activeProfile + ".json");
     }
-
-
 
     private static void loadActiveProfile() {
         Gson gson = new Gson();
@@ -145,7 +164,6 @@ public class ModManager {
             activeProfile = config.has("activeProfile")
                     ? config.get("activeProfile").getAsString()
                     : "default";
-
         } catch (IOException | RuntimeException e) {
             e.printStackTrace();
             activeProfile = "default";
@@ -168,6 +186,7 @@ public class ModManager {
     public static String getActiveProfile() {
         return activeProfile;
     }
+
     public static List<String> getProfiles() {
         createConfigPath();
 
@@ -178,7 +197,6 @@ public class ModManager {
                             .replaceFirst("\\.json$", ""))
                     .sorted(String.CASE_INSENSITIVE_ORDER)
                     .toList();
-
         } catch (IOException e) {
             e.printStackTrace();
             return new ArrayList<>();
@@ -212,6 +230,7 @@ public class ModManager {
 
         return true;
     }
+
     public static void setActiveProfile(String profile) {
         if (profile == null || !profile.matches("[a-zA-Z0-9_-]+")) {
             throw new IllegalArgumentException("Invalid profile name");
@@ -224,12 +243,13 @@ public class ModManager {
 
         load();
     }
+
     public static boolean deleteProfile(String name) {
         if (name == null || !name.matches("[a-zA-Z0-9_-]+")) {
             return false;
         }
 
-        if(name.equalsIgnoreCase("default")) return false;
+        if (name.equalsIgnoreCase("default")) return false;
         if (name.equalsIgnoreCase(activeProfile)) {
             return false;
         }
@@ -273,7 +293,6 @@ public class ModManager {
                 if (data.has("settings")) {
                     for (Map.Entry<String, JsonElement> setting :
                             data.getAsJsonObject("settings").entrySet()) {
-
                         mod.getSettings().set(
                                 setting.getKey(),
                                 gson.fromJson(setting.getValue(), Object.class)
@@ -291,7 +310,6 @@ public class ModManager {
                     mod.disable();
                 }
             }
-
         } catch (IOException | RuntimeException e) {
             e.printStackTrace();
         }
@@ -324,5 +342,4 @@ public class ModManager {
             e.printStackTrace();
         }
     }
-
 }

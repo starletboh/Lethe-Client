@@ -2,34 +2,33 @@ package me.starletboh.lethe.client.screen.widgets;
 
 import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.screen.Theme;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class WindowWidget extends AbstractWidget {
+public class WindowWidget extends ClickableWidget {
     private static final int TITLE = 18, PAD = 6, BTN = 14;
 
     public interface Preview {
-        void draw(GuiGraphicsExtractor g, int x, int y);
+        void draw(DrawContext context, int x, int y);
     }
 
-    private final List<AbstractWidget> content = new ArrayList<>();
+    private final List<ClickableWidget> content = new ArrayList<>();
     private final Preview preview;
     private final int previewW, previewH;
-    private AbstractWidget pressed, focused;
+    private ClickableWidget pressed, focused;
     private boolean moving;
     private double grabX, grabY;
 
-    public WindowWidget(int x, int y, int width, Component title,
+    public WindowWidget(int x, int y, int width, Text title,
                         int previewW, int previewH, Preview preview) {
         super(x, y, width, TITLE + PAD, title);
         this.previewW = previewW;
@@ -37,7 +36,7 @@ public class WindowWidget extends AbstractWidget {
         this.preview = preview;
     }
 
-    public WindowWidget add(AbstractWidget widget) {
+    public WindowWidget add(ClickableWidget widget) {
         content.add(widget);
         width = Math.max(width, widget.getWidth() + PAD * 2);
         height += widget.getHeight() + PAD;
@@ -46,7 +45,7 @@ public class WindowWidget extends AbstractWidget {
 
     private void layout() {
         int y = getY() + TITLE + PAD;
-        for (AbstractWidget w : content) {
+        for (ClickableWidget w : content) {
             w.setPosition(getX() + PAD, y);
             y += w.getHeight() + PAD;
         }
@@ -60,31 +59,35 @@ public class WindowWidget extends AbstractWidget {
     private int eyeX() { return closeX() - BTN - 2; }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        var font = Minecraft.getInstance().font;
+    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+        MinecraftClient client = MinecraftClient.getInstance();
         layout();
 
-        RoundedRectState.draw(g, getX(), getY(), width, height, Theme.RADIUS, Theme.BG);
-        RoundedRectState.border(g, getX(), getY(), width, height, Theme.RADIUS, 1, Theme.BORDER);
-        g.text(font, getMessage(), getX() + PAD, getY() + 5, Theme.TEXT);
-        g.centeredText(font, "👁", eyeX() + BTN / 2, getY() + 5,
+        int x = getX();
+        int y = getY();
+
+        RoundedRectState.draw(context, x, y, width, height, Theme.RADIUS, Theme.BG);
+        RoundedRectState.border(context, x, y, width, height, Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
+
+        context.drawText(client.textRenderer, getMessage(), x + PAD, y + 5, Theme.TEXT, false);
+        context.drawCenteredTextWithShadow(client.textRenderer, "👁", eyeX() + BTN / 2, y + 5,
                 over(mouseX, mouseY, eyeX()) ? Theme.TEXT : Theme.TEXT_MUTED);
-        g.centeredText(font, "✕", closeX() + BTN / 2, getY() + 5,
+        context.drawCenteredTextWithShadow(client.textRenderer, "✕", closeX() + BTN / 2, y + 5,
                 over(mouseX, mouseY, closeX()) ? Theme.TEXT : Theme.TEXT_MUTED);
 
-        for (AbstractWidget w : content) w.extractRenderState(g, mouseX, mouseY, a);
+        for (ClickableWidget w : content) w.render(context, mouseX, mouseY, delta);
 
-        if (over(mouseX, mouseY, eyeX())) {
-            g.nextStratum();
-            int px = getX() + width + 4;
-            if (px + previewW + 8 > g.guiWidth()) px = getX() - previewW - 12;
-            RoundedRectState.draw(g, px, getY(), previewW + 8, previewH + 8, Theme.RADIUS, Theme.BG_HOVER);
-            preview.draw(g, px + 4, getY() + 4);
+        if (preview != null && over(mouseX, mouseY, eyeX())) {
+            int px = x + width + 4;
+            if (px + previewW + 8 > context.getScaledWindowWidth()) px = x - previewW - 12;
+            RoundedRectState.draw(context, px, y, previewW + 8, previewH + 8, Theme.RADIUS, Theme.BG_HOVER);
+            RoundedRectState.border(context, px, y, previewW + 8, previewH + 8, Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
+            preview.draw(context, px + 4, y + 4);
         }
     }
 
     @Override
-    public void onClick(@NonNull MouseButtonEvent event, boolean doubleClick) {
+    public void onClick(Click event, boolean doubled) {
         layout();
         pressed = null;
         setContentFocus(null);
@@ -96,8 +99,8 @@ public class WindowWidget extends AbstractWidget {
             grabX = event.x() - getX();
             grabY = event.y() - getY();
         } else {
-            for (AbstractWidget w : content) {
-                if (w.mouseClicked(event, doubleClick)) {
+            for (ClickableWidget w : content) {
+                if (w.mouseClicked(event, doubled)) {
                     pressed = w;
                     setContentFocus(w);
                     break;
@@ -106,37 +109,37 @@ public class WindowWidget extends AbstractWidget {
         }
     }
 
-    private void setContentFocus(AbstractWidget widget) {
+    @Override
+    protected void onDrag(Click event, double deltaX, double deltaY) {
+        if (moving) setPosition((int) (event.x() - grabX), (int) (event.y() - grabY));
+        else if (pressed != null) pressed.mouseDragged(event, deltaX, deltaY);
+    }
+
+    @Override
+    public void onRelease(Click event) {
+        if (pressed != null) pressed.mouseReleased(event);
+        pressed = null;
+        moving = false;
+    }
+
+    private void setContentFocus(ClickableWidget widget) {
         if (focused != null) focused.setFocused(false);
         focused = widget;
         if (focused != null) focused.setFocused(true);
     }
 
     @Override
-    public void onDrag(@NonNull MouseButtonEvent event, double dragX, double dragY) {
-        if (moving) setPosition((int) (event.x() - grabX), (int) (event.y() - grabY));
-        else if (pressed != null) pressed.mouseDragged(event, dragX, dragY);
+    public boolean keyPressed(KeyInput keyInput) {
+        return focused != null && focused.keyPressed(keyInput);
     }
 
     @Override
-    public void onRelease(@NonNull MouseButtonEvent event) {
-        if (pressed != null) pressed.mouseReleased(event);
-        pressed = null;
-        moving = false;
+    public boolean charTyped(CharInput chr) {
+        return focused != null && focused.charTyped(chr);
     }
 
     @Override
-    public boolean keyPressed(@NonNull KeyEvent event) {
-        return focused != null && focused.keyPressed(event);
-    }
-
-    @Override
-    public boolean charTyped(@NonNull CharacterEvent event) {
-        return focused != null && focused.charTyped(event);
-    }
-
-    @Override
-    protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
-        defaultButtonNarrationText(output);
+    protected void appendClickableNarrations(NarrationMessageBuilder builder) {
+        appendDefaultNarrations(builder);
     }
 }

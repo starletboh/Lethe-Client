@@ -1,6 +1,5 @@
 package me.starletboh.lethe.client.screen.mod;
 
-import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.render.GuiUtils;
 import me.starletboh.lethe.client.render.RoundedRectState;
@@ -9,15 +8,14 @@ import me.starletboh.lethe.client.screen.widgets.ButtonWidget;
 import me.starletboh.lethe.client.screen.widgets.IconButton;
 import me.starletboh.lethe.client.screen.widgets.ProfileWidget;
 import me.starletboh.lethe.client.screen.widgets.TextInput;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.layouts.GridLayout;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.gui.widget.GridWidget;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.LinkedHashMap;
@@ -27,14 +25,14 @@ public class ProfileScreen extends Screen {
     private static final int MARGIN = 14, HEADER = 82, GAP = 8;
 
     private final Screen parent;
-    private final Map<AbstractWidget, Integer> cards = new LinkedHashMap<>();
+    private final Map<ClickableWidget, Integer> cards = new LinkedHashMap<>();
 
     private TextInput profileName;
     private String typed = "", error = "";
     private double scroll;
     private int maxScroll, panelX, panelW, viewTop, viewBottom;
 
-    public ProfileScreen(Component title, Screen parent) {
+    public ProfileScreen(Text title, Screen parent) {
         super(title);
         this.parent = parent;
     }
@@ -47,21 +45,21 @@ public class ProfileScreen extends Screen {
         viewTop = MARGIN + HEADER;
         viewBottom = height - MARGIN - 8;
 
-        addRenderableWidget(new IconButton(panelX + 8, MARGIN + 8, "back",
-                Component.literal("Back"), this::onClose, Component.empty(), false));
+        addDrawableChild(new IconButton(panelX + 8, MARGIN + 8, "back",
+                Text.literal("Back"), this::close, Text.empty(), false));
 
-        profileName = new TextInput(font, panelX + 10, MARGIN + 36, panelW - 90, 20,
+        profileName = new TextInput(textRenderer, panelX + 10, MARGIN + 36, panelW - 90, 20,
                 GuiUtils.styled("profiles"));
-        profileName.setHint(Component.literal("New profile name"));
+        profileName.setHint(Text.literal("New profile name"));
         profileName.setMaxLength(32);
         profileName.setValue(typed);
         profileName.setResponder(text -> {
             typed = text;
             error = "";
         });
-        addRenderableWidget(profileName);
+        addDrawableChild(profileName);
 
-        addRenderableWidget(ButtonWidget.builder(Component.literal("Create"), b -> create())
+        addDrawableChild(ButtonWidget.builder(Text.literal("Create"), b -> create())
                 .width(64).build()).setPosition(panelX + panelW - 74, MARGIN + 36);
 
         createCards();
@@ -75,22 +73,24 @@ public class ProfileScreen extends Screen {
             cardWidth = Math.max(cardWidth, ProfileWidget.builder(profile).build().getWidth());
         }
 
-        GridLayout grid = new GridLayout();
-        grid.defaultCellSetting().padding(GAP / 2);
-        var helper = grid.createRowHelper(Math.max(1, (panelW - 16) / (cardWidth + GAP)));
+        GridWidget grid = new GridWidget();
+        grid.getMainPositioner().margin(GAP / 2);
+        var adder = grid.createAdder(Math.max(1, (panelW - 16) / (cardWidth + GAP)));
 
         for (String profile : profiles) {
-            helper.addChild(ProfileWidget.builder(profile)
+            adder.add(ProfileWidget.builder(profile)
                     .width(cardWidth)
-                    .onDelete(name -> LetheClient.setScreen(new ConfirmDeleteProfileScreen(name, this)))
+                    .onDelete(name -> MinecraftClient.getInstance().setScreen(new ConfirmDeleteProfileScreen(name, this)))
                     .build());
         }
 
-        grid.arrangeElements();
+        grid.refreshPositions();
         grid.setPosition(panelX + (panelW - grid.getWidth()) / 2, viewTop);
-        grid.visitWidgets(widget -> {
-            cards.put(widget, widget.getY());
-            addWidget(widget);
+        grid.forEachElement(element -> {
+            if (element instanceof ClickableWidget widget) {
+                cards.put(widget, widget.getY());
+                addSelectableChild(widget);
+            }
         });
 
         maxScroll = Math.max(0, grid.getHeight() - (viewBottom - viewTop));
@@ -101,14 +101,14 @@ public class ProfileScreen extends Screen {
         if (ModManager.createProfile(typed.trim())) {
             typed = "";
             error = "";
-            rebuildWidgets();
+            clearAndInit();
         } else {
             error = "Use a new name: letters, numbers, - or _";
         }
     }
 
     public void refreshProfiles() {
-        rebuildWidgets();
+        clearAndInit();
     }
 
     private void applyScroll() {
@@ -120,57 +120,54 @@ public class ProfileScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int panelH = height - MARGIN * 2;
-        RoundedRectState.draw(g, panelX, MARGIN, panelW, panelH, 8, Theme.BG);
-        RoundedRectState.border(g, panelX, MARGIN, panelW, panelH, 8, 1, Theme.BORDER);
+        RoundedRectState.draw(context, panelX, MARGIN, panelW, panelH, Theme.RADIUS, Theme.BG);
+        RoundedRectState.border(context, panelX, MARGIN, panelW, panelH, Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
 
-        g.centeredText(font, "Profiles", width / 2, MARGIN + 10, Theme.TEXT);
-        g.centeredText(font, "Active: " + ModManager.getActiveProfile(),
+        context.drawCenteredTextWithShadow(textRenderer, "Profiles", width / 2, MARGIN + 10, Theme.TEXT);
+        context.drawCenteredTextWithShadow(textRenderer, "Active: " + ModManager.getActiveProfile(),
                 width / 2, MARGIN + 22, Theme.TEXT_MUTED);
-        g.centeredText(font, error, width / 2, MARGIN + 64, Theme.DISABLED);
+        context.drawCenteredTextWithShadow(textRenderer, error, width / 2, MARGIN + 64, Theme.DISABLED);
 
-        super.extractRenderState(g, mouseX, mouseY, a);
+        super.render(context, mouseX, mouseY, deltaTicks);
 
         boolean inside = mouseY >= viewTop && mouseY < viewBottom;
-        g.enableScissor(panelX, viewTop, panelX + panelW, viewBottom);
-        RoundedRectState.clip = new ScreenRectangle(panelX, viewTop, panelW, viewBottom - viewTop);
-        for (AbstractWidget card : cards.keySet()) {
-            card.extractRenderState(g, inside ? mouseX : -1, inside ? mouseY : -1, a);
+        context.enableScissor(panelX, viewTop, panelX + panelW, viewBottom);
+        for (ClickableWidget card : cards.keySet()) {
+            card.render(context, inside ? mouseX : -1, inside ? mouseY : -1, deltaTicks);
         }
-        RoundedRectState.clip = null;
-        g.disableScissor();
+        context.disableScissor();
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        scroll -= scrollY * 20;
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        scroll -= verticalAmount * 20;
         applyScroll();
         return true;
     }
 
     @Override
-    public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
-
-        boolean inside = event.y() >= viewTop && event.y() < viewBottom;
+    public boolean mouseClicked(Click click, boolean doubled) {
+        boolean inside = click.y() >= viewTop && click.y() < viewBottom;
         if (!inside) cards.keySet().forEach(card -> card.active = false);
-        boolean handled = super.mouseClicked(event, doubleClick);
+        boolean handled = super.mouseClicked(click, doubled);
         if (!inside) cards.keySet().forEach(card -> card.active = true);
         return handled;
     }
 
     @Override
-    public boolean keyPressed(@NonNull KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ENTER && profileName.isFocused()) {
+    public boolean keyPressed(KeyInput keyInput) {
+        if (keyInput.key() == GLFW.GLFW_KEY_ENTER && profileName.isFocused()) {
             create();
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(keyInput);
     }
 
     @Override
-    public void onClose() {
+    public void close() {
         ModManager.save();
-        LetheClient.setScreen(parent);
+        MinecraftClient.getInstance().setScreen(parent);
     }
 }

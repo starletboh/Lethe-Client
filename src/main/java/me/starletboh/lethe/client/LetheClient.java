@@ -1,55 +1,66 @@
 package me.starletboh.lethe.client;
 
-
-import com.mojang.blaze3d.platform.InputConstants;
 import me.starletboh.lethe.client.commands.ModCommands;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.network.BlockListPayload;
-
 import me.starletboh.lethe.client.render.GuiUtils;
 import me.starletboh.lethe.client.screen.mod.ModMenuScreen;
 import net.fabricmc.api.ClientModInitializer;
-
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
 
+import static net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding;
 
 public class LetheClient implements ClientModInitializer {
     public static final String MOD_ID = "lethe";
 
-    public static final Minecraft MC = Minecraft.getInstance();
+    private static final KeyBinding.Category CATEGORY =
+            KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
 
-    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
-            Identifier.fromNamespaceAndPath(MOD_ID, "main")
-    );
-    private static final KeyMapping openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping("key."+MOD_ID+".openMenu", InputConstants.Type.KEYSYM, InputConstants.KEY_RSHIFT, CATEGORY));
-    public static final KeyMapping zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key."+MOD_ID+".zoom", InputConstants.Type.KEYSYM, InputConstants.KEY_C, CATEGORY));
-
+    private static KeyBinding openMenu;
+    public static KeyBinding zoomKey;
+    public static MinecraftClient MC = MinecraftClient.getInstance();
     @Override
     public void onInitializeClient() {
-    ModManager.register();
+        openMenu = registerKeyBinding(new KeyBinding(
+                "key." + MOD_ID + ".openMenu",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                CATEGORY
+        ));
+        zoomKey = registerKeyBinding(new KeyBinding(
+                "key." + MOD_ID + ".zoom",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_C,
+                CATEGORY
+        ));
+
+        ModManager.register();
         ModCommands.registerAll();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ModManager.tick();
-            if(client.player == null) return;
-            while(openMenu.consumeClick()) {
-                client.setScreen(new ModMenuScreen(GuiUtils.styled("Lethe Menu"), LetheClient.getScreen()));
+            if (client.player == null) return;
+
+            while (openMenu.wasPressed()) {
+                setScreen(new ModMenuScreen(GuiUtils.styled("Lethe Menu"), getScreen()));
             }
         });
+
         BlockListPayload.register();
-
     }
+
     public static Screen getScreen() {
-        return MC.screen;
-    }
-    public static void setScreen(Screen screen) {
-        MC.setScreen(screen);
+        return MinecraftClient.getInstance().currentScreen;
     }
 
+    public static void setScreen(Screen screen) {
+        MinecraftClient.getInstance().setScreen(screen);
+    }
 }

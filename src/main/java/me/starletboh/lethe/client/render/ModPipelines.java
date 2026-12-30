@@ -1,15 +1,17 @@
 package me.starletboh.lethe.client.render;
 
 import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
+
 import me.starletboh.lethe.client.LetheClient;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
+
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.util.Identifier;
 
 public final class ModPipelines {
+
     private ModPipelines() {}
 
     private static final VertexFormat FORMAT = VertexFormat.builder()
@@ -20,16 +22,19 @@ public final class ModPipelines {
             .add("UV2", VertexFormatElement.UV2)
             .build();
 
-    public static final RenderPipeline ROUNDED = RenderPipelines.register(
-            RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+    public static final RenderPipeline ROUNDED =
+            RenderPipeline.builder(RenderPipelines.GUI_SNIPPET)
                     .withLocation(id("pipeline/rounded"))
                     .withVertexShader(id("core/rounded"))
                     .withFragmentShader(id("core/rounded"))
-                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-                    .withVertexFormat(FORMAT, VertexFormat.Mode.QUADS)
-                    .build());
+                    .withBlend(BlendFunction.TRANSLUCENT)
+                    .withVertexFormat(FORMAT, VertexFormat.DrawMode.QUADS)
+                    .build();
 
     private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(LetheClient.MOD_ID, path);
+        return Identifier.of(
+                LetheClient.MOD_ID,
+                path
+        );
     }
 }

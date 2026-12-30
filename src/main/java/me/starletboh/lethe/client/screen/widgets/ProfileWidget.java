@@ -1,24 +1,21 @@
-
 package me.starletboh.lethe.client.screen.widgets;
 
-import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.screen.Theme;
-
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.input.MouseInput;
 
 import java.util.function.Consumer;
 
 import static me.starletboh.lethe.client.render.GuiUtils.styled;
 
-public class ProfileWidget extends AbstractWidget {
+public class ProfileWidget extends ClickableWidget {
 
     private final String profile;
     private final Consumer<String> onDelete;
@@ -34,24 +31,25 @@ public class ProfileWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int x = getX();
         int y = getY();
 
-        Font font = LetheClient.MC.font;
+        TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
 
         boolean active = profile.equalsIgnoreCase(ModManager.getActiveProfile());
 
-        RoundedRectState.draw(graphics, x, y, width, height, Theme.RADIUS, isHovered() ? Theme.BG_HOVER : Theme.BG);
+        RoundedRectState.draw(context, x, y, width, height, Theme.RADIUS, isHovered() ? Theme.BG_HOVER : Theme.BG);
+        RoundedRectState.border(context, x, y, width, height, Theme.RADIUS, Theme.BORDER_THICKNESS,
+                active ? Theme.BORDER : Theme.BORDER_HOVER);
 
-        RoundedRectState.border(graphics, x, y, width, height, Theme.RADIUS, Theme.BORDER_THICKNESS, active ? Theme.BORDER : Theme.BORDER_HOVER);
-
-        graphics.centeredText(font, getMessage(), x + width / 2, y + 10, Theme.TEXT);
+        context.drawCenteredTextWithShadow(textRenderer, getMessage(), x + width / 2, y + 10, Theme.TEXT);
 
         String status = active ? "Active" : "Switch";
 
-        RoundedRectState.draw(graphics, x + 6, y + height - 20, width - 12, 14, Theme.RADIUS, active ? Theme.ENABLED : Theme.DISABLED);
-        graphics.centeredText(font, styled(status), x + width / 2, y + height - 17, Theme.TEXT);
+        RoundedRectState.draw(context, x + 6, y + height - 20, width - 12, 14, Theme.RADIUS,
+                active ? Theme.ENABLED : Theme.DISABLED);
+        context.drawCenteredTextWithShadow(textRenderer, styled(status), x + width / 2, y + height - 17, Theme.TEXT);
     }
 
     public static Builder builder(String profile) {
@@ -91,16 +89,16 @@ public class ProfileWidget extends AbstractWidget {
         }
 
         public ProfileWidget build() {
-            Font font = LetheClient.MC.font;
+            TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
 
-            int textWidth = Math.max(font.width(styled(profile)), Math.max(font.width(styled("Active")),
-                    font.width(styled("Switch"))));
+            int textWidth = Math.max(textRenderer.getWidth(styled(profile)), Math.max(textRenderer.getWidth(styled("Active")),
+                    textRenderer.getWidth(styled("Switch"))));
 
             int widgetWidth = width > 0
                     ? width
                     : textWidth + PADDING * 2;
 
-            int height = font.lineHeight + 38;
+            int height = textRenderer.fontHeight + 38;
 
             return new ProfileWidget(
                     x, y, widgetWidth, height,
@@ -110,20 +108,14 @@ public class ProfileWidget extends AbstractWidget {
     }
 
     @Override
-    public void onClick(
-            @NonNull MouseButtonEvent event,
-            boolean doubleClick
-    ) {
-        boolean active = profile.equalsIgnoreCase(
-                ModManager.getActiveProfile()
-        );
+    public void onClick(Click click, boolean doubled) {
+        boolean active = profile.equalsIgnoreCase(ModManager.getActiveProfile());
 
-        if (event.button() == 0) {
+        if (click.buttonInfo().button() == 0) {
             if (!active) {
                 ModManager.setActiveProfile(profile);
             }
-
-        } else if (event.button() == 1) {
+        } else if (click.buttonInfo().button() == 1) {
             if (!active) {
                 onDelete.accept(profile);
             }
@@ -131,14 +123,12 @@ public class ProfileWidget extends AbstractWidget {
     }
 
     @Override
-    protected boolean isValidClickButton(MouseButtonInfo info) {
-        return info.button() == 0 || info.button() == 1;
+    protected boolean isValidClickButton(MouseInput input) {
+        return input.button() == 0 || input.button() == 1;
     }
 
     @Override
-    protected void updateWidgetNarration(
-            @NonNull NarrationElementOutput output
-    ) {
-        defaultButtonNarrationText(output);
+    protected void appendClickableNarrations(NarrationMessageBuilder builder) {
+        appendDefaultNarrations(builder);
     }
 }

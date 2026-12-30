@@ -1,46 +1,46 @@
 package me.starletboh.lethe.client.mods.custom;
 
-import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.HudMod;
-import me.starletboh.lethe.client.mods.HudRenderable;
 import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.render.GuiUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.text.Text;
 
-public class PingMod extends HudMod implements HudRenderable {
+public class PingMod extends HudMod {
 
     public PingMod() {
-        super("Ping", "ping", defaultSettings(),Category.UTILITY, 20, 20 , 30, 15, true, 0xFF000000, 0xFFFFFFFF, false, 1);
+        super("Ping", "ping", defaultSettings(), Category.UTILITY,
+                20, 20, 30, 15, true, 0xFF000000, 0xFFFFFFFF, false, 1);
     }
 
     private static ModSettings defaultSettings() {
-
         return new ModSettings();
     }
 
-
-
-
     @Override
-    protected void renderContent(GuiGraphicsExtractor graphics) {
-        var player = LetheClient.MC.player;
-        var connection = LetheClient.MC.getConnection();
-
+    protected void renderContent(DrawContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        var player = client.player;
+        ClientPlayNetworkHandler networkHandler = client.getNetworkHandler();
 
         int ping = 0;
-        if (player != null && connection != null) {
-            var info = connection.getPlayerInfo(player.getUUID());
-            if (info != null) ping = info.getLatency();
+        if (player != null && networkHandler != null) {
+            PlayerListEntry entry = networkHandler.getPlayerListEntry(player.getUuid());
+            if (entry != null) {
+                ping = entry.getLatency();
+            }
         }
 
-        String text = "[" + ping + "ms]";
-        Component component = getFont() ? GuiUtils.styled(text) : Component.literal(text);
+        String label = "[" + ping + "ms]";
+        Text text = getFont() ? GuiUtils.styled(label) : Text.literal(label);
 
-        var font = LetheClient.MC.font;
-        int x = (getBaseWidth() - GuiUtils.getWidth(component)) / 2;
-        int y = (getBaseHeight() - LetheClient.MC.font.lineHeight) / 2;
+        var textRenderer = client.textRenderer;
+        int x = (getBaseWidth() - GuiUtils.getWidth(text)) / 2;
+        int y = (getBaseHeight() - textRenderer.fontHeight) / 2;
 
-        graphics.text(font, component, x, y, getTextColor());
+        context.drawText(textRenderer, text, x, y, getTextColor(), false);
     }
 }

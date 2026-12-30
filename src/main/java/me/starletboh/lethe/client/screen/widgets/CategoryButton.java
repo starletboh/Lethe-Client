@@ -1,32 +1,29 @@
 package me.starletboh.lethe.client.screen.widgets;
 
-import me.starletboh.lethe.client.LetheClient;
-
 import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.screen.Theme;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
-
-import net.minecraft.network.chat.Component;
-
-import org.jspecify.annotations.NonNull;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.text.Text;
 
 import static me.starletboh.lethe.client.render.GuiUtils.styled;
 
-public class CategoryButton extends AbstractWidget {
-
+public class CategoryButton extends ClickableWidget {
 
     private final Runnable onClick;
-    private final Component tooltip;
-    public CategoryButton(int x, int y, int width, int height, Component message, Runnable onClick, Component tooltip) {
+    private final Text tooltip;
+
+    public CategoryButton(int x, int y, int width, int height, Text message, Runnable onClick, Text tooltip) {
         super(x, y, width, height, message);
         this.onClick = onClick;
         this.tooltip = tooltip;
     }
-    public static Builder builder(Component message, Runnable onClick) {
+
+    public static Builder builder(Text message, Runnable onClick) {
         return new Builder(message, onClick);
     }
 
@@ -34,13 +31,13 @@ public class CategoryButton extends AbstractWidget {
         private static final int PADDING_X = 8;
         private static final int PADDING_Y = 5;
 
-        private final Component message;
+        private final Text message;
         private final Runnable onClick;
-        private Component tooltip = Component.empty();
+        private Text tooltip = Text.empty();
         private int x;
         private int y;
 
-        private Builder(Component message, Runnable onClick) {
+        private Builder(Text message, Runnable onClick) {
             this.message = message;
             this.onClick = onClick;
         }
@@ -51,51 +48,53 @@ public class CategoryButton extends AbstractWidget {
             return this;
         }
 
-        public Builder tooltip(Component tooltip) {
+        public Builder tooltip(Text tooltip) {
             this.tooltip = tooltip;
             return this;
         }
 
         public CategoryButton build() {
-            Font font = LetheClient.MC.font;
-            int width = font.width(styled(message.getString())) + PADDING_X * 2;
-            int height = font.lineHeight + PADDING_Y * 2;
+            TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
+            Text styledLabel = styled(message.getString());
+            int width = textRenderer.getWidth(styledLabel) + PADDING_X * 2;
+            int height = textRenderer.fontHeight + PADDING_Y * 2;
 
             return new CategoryButton(x, y, width, height, message, onClick, tooltip);
         }
     }
+
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int x = getX();
         int y = getY();
 
-        RoundedRectState.draw(graphics, x, y, width, height, 5, Theme.BG);
+        RoundedRectState.draw(context, x, y, width, height, Theme.RADIUS, Theme.BG);
         if (isHovered()) {
-            RoundedRectState.draw(graphics, x, y, width, height, 5, Theme.BORDER);
+            RoundedRectState.draw(context, x, y, width, height, Theme.RADIUS, Theme.BORDER);
         }
-        RoundedRectState.border(graphics, x, y, width, height, 5, Theme.BORDER_THICKNESS,
+        RoundedRectState.border(context, x, y, width, height, Theme.RADIUS, Theme.BORDER_THICKNESS,
                 isHovered() ? Theme.BORDER : Theme.BORDER_HOVER);
 
-        Font font = LetheClient.MC.font;
-        Component label = styled(getMessage().getString());
+        TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
+        Text label = styled(getMessage().getString());
 
-        int textX = x + (width - font.width(label)) / 2;
-        int textY = y + (height - font.lineHeight) / 2;
+        int textX = x + (width - textRenderer.getWidth(label)) / 2;
+        int textY = y + (height - textRenderer.fontHeight) / 2;
 
-        graphics.text(font, label, textX, textY, Theme.TEXT);
+        context.drawText(textRenderer, label, textX, textY, Theme.TEXT, false);
 
-        if (isHovered() && !tooltip.equals(Component.empty())) {
-            graphics.setTooltipForNextFrame(LetheClient.MC.font, tooltip, mouseX, mouseY);
+        if (isHovered() && !tooltip.getString().isEmpty()) {
+            context.drawTooltip(textRenderer, tooltip, mouseX, mouseY);
         }
     }
 
     @Override
-    public void onClick(@NonNull MouseButtonEvent event, boolean doubleClick) {
+    public void onClick(Click click, boolean doubled) {
         onClick.run();
     }
 
     @Override
-    protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
-        defaultButtonNarrationText(output);
+    protected void appendClickableNarrations(NarrationMessageBuilder builder) {
+        appendDefaultNarrations(builder);
     }
 }

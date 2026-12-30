@@ -1,6 +1,5 @@
 package me.starletboh.lethe.client.screen.mod;
 
-import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.Mod;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.mods.ModSettings;
@@ -8,17 +7,22 @@ import me.starletboh.lethe.client.mods.SettingInfo;
 import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.screen.PopupScreen;
 import me.starletboh.lethe.client.screen.Theme;
-import me.starletboh.lethe.client.screen.widgets.*;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.StringWidget;
-import net.minecraft.client.gui.layouts.GridLayout;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.NonNull;
+import me.starletboh.lethe.client.screen.widgets.ButtonWidget;
+import me.starletboh.lethe.client.screen.widgets.ChoiceWidget;
+import me.starletboh.lethe.client.screen.widgets.ColorPickerWidget;
+import me.starletboh.lethe.client.screen.widgets.DrawWidget;
+import me.starletboh.lethe.client.screen.widgets.IconButton;
+import me.starletboh.lethe.client.screen.widgets.PopupButton;
+import me.starletboh.lethe.client.screen.widgets.SliderWidget;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.gui.widget.GridWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.gui.widget.TextWidget;
+import net.minecraft.text.Text;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -31,13 +35,12 @@ public class ModSettingsScreen extends Screen {
     private final Mod mod;
     private final Screen parent;
 
-
-    private final Map<AbstractWidget, Integer> scrolled = new LinkedHashMap<>();
+    private final Map<ClickableWidget, Integer> scrolled = new LinkedHashMap<>();
     private double scroll;
     private int maxScroll, left, viewTop, viewBottom;
 
     public ModSettingsScreen(Mod mod, Screen parent) {
-        super(Component.empty());
+        super(Text.empty());
         this.mod = mod;
         this.parent = parent;
     }
@@ -49,36 +52,38 @@ public class ModSettingsScreen extends Screen {
         viewTop = MARGIN + HEADER;
         viewBottom = height - MARGIN - FOOTER;
 
-        addRenderableWidget(new IconButton(left + 8, MARGIN + 7, "back",
-                Component.literal("Back"), this::onClose, Component.empty(), false));
+        addDrawableChild(new IconButton(left + 8, MARGIN + 7, "back",
+                Text.literal("Back"), this::close, Text.empty(), false));
 
-        addRenderableWidget(ButtonWidget.builder(styled("Reset to defaults"), btn -> {
+        addDrawableChild(ButtonWidget.builder(styled("Reset to defaults"), btn -> {
             mod.getSettings().resetToDefaults();
-            rebuildWidgets();
+            clearAndInit();
         }).width(PANEL_W - 20).build()).setPosition(left + 10, viewBottom + 5);
 
-        GridLayout grid = new GridLayout();
-        grid.defaultCellSetting().padding(0, 3).alignHorizontallyCenter();
-        GridLayout.RowHelper helper = grid.createRowHelper(1);
-        for (SettingInfo option : mod.getOptions()) addOption(helper, option);
-        grid.arrangeElements();
+        GridWidget grid = new GridWidget();
+        grid.getMainPositioner().margin(0, 3).alignHorizontalCenter();
+        GridWidget.Adder adder = grid.createAdder(1);
+        for (SettingInfo option : mod.getOptions()) addOption(adder, option);
+        grid.refreshPositions();
         grid.setPosition(left + (PANEL_W - grid.getWidth()) / 2, viewTop);
 
-        grid.visitWidgets(widget -> {
-            scrolled.put(widget, widget.getY());
-            addWidget(widget);
+        grid.forEachElement(element -> {
+            if (element instanceof ClickableWidget widget) {
+                scrolled.put(widget, widget.getY());
+                addSelectableChild(widget);
+            }
         });
 
         maxScroll = Math.max(0, grid.getHeight() - (viewBottom - viewTop));
         applyScroll();
     }
 
-    private void addOption(GridLayout.RowHelper helper, SettingInfo option) {
+    private void addOption(GridWidget.Adder adder, SettingInfo option) {
         ModSettings settings = mod.getSettings();
         String key = option.key();
 
         switch (option) {
-            case SettingInfo.Toggle t -> helper.addChild(ButtonWidget.builder(
+            case SettingInfo.Toggle t -> adder.add(ButtonWidget.builder(
                     toggleLabel(key), btn -> {
                         settings.set(key, !settings.getBoolean(key, false));
                         btn.setMessage(toggleLabel(key));
@@ -88,7 +93,7 @@ public class ModSettingsScreen extends Screen {
                 double current = settings.getInt(key, (int) s.min());
                 double start = Math.clamp((current - s.min()) / (s.max() - s.min()), 0.0, 1.0);
 
-                helper.addChild(new SliderWidget(0, 0, 200, 20, Component.empty(), start) {
+                adder.add(new SliderWidget(0, 0, 200, 20, Text.empty(), start) {
                     { updateMessage(); }
 
                     @Override
@@ -103,61 +108,54 @@ public class ModSettingsScreen extends Screen {
                 });
             }
 
-            case SettingInfo.ColorInput c -> helper.addChild(new PopupButton(
+            case SettingInfo.ColorInput c -> adder.add(new PopupButton(
                     styled(key + ":"),
-                    () -> LetheClient.setScreen(new PopupScreen(styled(""), this,
+                    () -> MinecraftClient.getInstance().setScreen(new PopupScreen(styled(""), this,
                             new ColorPickerWidget(styled(key + ":"),
-                                    settings.getInt(key, 0xFFFFFFFF), color -> settings.set(key, color)))), 15, 15, (graphics, ok,k ) -> {
-
-
+                                    settings.getInt(key, 0xFFFFFFFF), color -> settings.set(key, color)))),
+                    15, 15, (context, x, y) -> {
             }));
 
-
-
-
-
             case SettingInfo.TextInput t -> {
-                helper.addChild(new StringWidget(styled(key), font));
-                EditBox box = new EditBox(font, 200, 20, styled(key));
+                adder.add(new TextWidget(styled(key), textRenderer));
+                TextFieldWidget box = new TextFieldWidget(textRenderer, 200, 20, styled(key));
                 box.setMaxLength(200);
-                box.setValue(settings.getString(key, ""));
-                box.setResponder(text -> settings.set(key, text));
-                helper.addChild(box);
+                box.setText(settings.getString(key, ""));
+                box.setChangedListener(text -> settings.set(key, text));
+                adder.add(box);
             }
 
             case SettingInfo.NumberInput n -> {
-                helper.addChild(new StringWidget(styled(key), font));
-                EditBox box = new EditBox(font, 200, 20, styled(key));
-                box.setValue(String.valueOf(settings.getInt(key, 0)));
-                box.setResponder(text -> {
+                adder.add(new TextWidget(styled(key), textRenderer));
+                TextFieldWidget box = new TextFieldWidget(textRenderer, 200, 20, styled(key));
+                box.setText(String.valueOf(settings.getInt(key, 0)));
+                box.setChangedListener(text -> {
                     try {
                         settings.set(key, Integer.parseInt(text));
                     } catch (NumberFormatException ignored) {
-
                     }
                 });
-                helper.addChild(box);
+                adder.add(box);
             }
 
-            case SettingInfo.Choice c -> {
+            case SettingInfo.Choice c -> adder.add(new ChoiceWidget(styled(key), c.choices(),
+                    settings.getString(key, c.choices().getFirst()),
+                    value -> settings.set(key, value)));
 
-                helper.addChild(new ChoiceWidget(styled(key), c.choices(),
-                        settings.getString(key, c.choices().getFirst()),
-                        value -> settings.set(key, value)));
-            }
-
-            case SettingInfo.DrawInput d -> helper.addChild(new PopupButton(
+            case SettingInfo.DrawInput d -> adder.add(new PopupButton(
                     styled(key + ":"),
-                    () -> LetheClient.setScreen(new PopupScreen(styled(key + ":"), this,
+                    () -> MinecraftClient.getInstance().setScreen(new PopupScreen(styled(key + ":"), this,
                             new DrawWidget(styled(key),
                                     settings.getColorGrid(key, new int[15][15]),
                                     cells -> settings.set(key, cells)))),
                     15, 15,
-                    (g, x, y) -> {
+                    (context, x, y) -> {
                         int[][] cells = settings.getColorGrid(key, new int[15][15]);
                         for (int row = 0; row < cells.length; row++) {
                             for (int col = 0; col < cells[row].length; col++) {
-                                if (cells[row][col] != 0) g.fill(x + col, y + row, x + col + 1, y + row + 1, cells[row][col]);
+                                if (cells[row][col] != 0) {
+                                    RoundedRectState.draw(context, x + col, y + row, 1, 1, 0, cells[row][col]);
+                                }
                             }
                         }
                     }));
@@ -166,7 +164,7 @@ public class ModSettingsScreen extends Screen {
         }
     }
 
-    private Component toggleLabel(String key) {
+    private Text toggleLabel(String key) {
         return styled("%s : %s".formatted(key, mod.getSettings().getBoolean(key, false) ? "ON" : "OFF"));
     }
 
@@ -183,66 +181,64 @@ public class ModSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int panelH = height - MARGIN * 2;
-        RoundedRectState.draw(g, left, MARGIN, PANEL_W, panelH, 8, 0xF0101010);
-        RoundedRectState.border(g, left, MARGIN, PANEL_W, panelH, 8, 1, Theme.BORDER);
-        g.centeredText(font, styled(mod.getName()), width / 2, MARGIN + 13, Theme.TEXT);
+        RoundedRectState.draw(context, left, MARGIN, PANEL_W, panelH, Theme.RADIUS, 0xF0101010);
+        RoundedRectState.border(context, left, MARGIN, PANEL_W, panelH, Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
+        context.drawCenteredTextWithShadow(textRenderer, styled(mod.getName()), width / 2, MARGIN + 13, Theme.TEXT);
 
-        super.extractRenderState(g, mouseX, mouseY, a);
+        super.render(context, mouseX, mouseY, deltaTicks);
 
         boolean inside = inView(mouseX, mouseY);
-        g.enableScissor(left, viewTop, left + PANEL_W, viewBottom);
-        RoundedRectState.clip = new ScreenRectangle(left, viewTop, PANEL_W, viewBottom - viewTop);
-        for (AbstractWidget widget : scrolled.keySet()) {
-            widget.extractRenderState(g, inside ? mouseX : -1, inside ? mouseY : -1, a);
+        context.enableScissor(left, viewTop, left + PANEL_W, viewBottom);
+        for (ClickableWidget widget : scrolled.keySet()) {
+            widget.render(context, inside ? mouseX : -1, inside ? mouseY : -1, deltaTicks);
         }
-        RoundedRectState.clip = null;
-        g.disableScissor();
+        context.disableScissor();
 
         if (maxScroll > 0) {
             int view = viewBottom - viewTop;
             int bar = Math.max(20, view * view / (view + maxScroll));
             int barY = viewTop + (int) ((view - bar) * scroll / maxScroll);
-            RoundedRectState.draw(g, left + PANEL_W - 6, barY, 3, bar, 1, Theme.BORDER_HOVER);
+            RoundedRectState.draw(context, left + PANEL_W - 6, barY, 3, bar, Theme.RADIUS, Theme.BORDER_HOVER);
         }
         if (scrolled.isEmpty()) {
-            g.centeredText(font, styled("No settings"), width / 2, height / 2, Theme.TEXT_MUTED);
+            context.drawCenteredTextWithShadow(textRenderer, styled("No settings"), width / 2, height / 2, Theme.TEXT_MUTED);
         }
 
-        for (AbstractWidget widget : scrolled.keySet()) {
+        for (ClickableWidget widget : scrolled.keySet()) {
             if (widget instanceof ChoiceWidget choice && choice.visible) {
-                choice.extractList(g, mouseX, mouseY);
+                choice.renderList(context, mouseX, mouseY);
             }
         }
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        scroll -= scrollY * 20;
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        scroll -= verticalAmount * 20;
         applyScroll();
         return true;
     }
 
     @Override
-    public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
-        for (AbstractWidget widget : scrolled.keySet()) {
-            if (widget instanceof ChoiceWidget choice && choice.listClicked(event)) return true;
+    public boolean mouseClicked(Click click, boolean doubled) {
+        for (ClickableWidget widget : scrolled.keySet()) {
+            if (widget instanceof ChoiceWidget choice && choice.listClicked(click)) return true;
         }
 
-        if (!inView(event.x(), event.y())) {
+        if (!inView(click.x(), click.y())) {
             for (var child : children()) {
-                if (child instanceof AbstractWidget w && !scrolled.containsKey(w)
-                        && w.mouseClicked(event, doubleClick)) return true;
+                if (child instanceof ClickableWidget w && !scrolled.containsKey(w)
+                        && w.mouseClicked(click, doubled)) return true;
             }
             return false;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
-    public void onClose() {
+    public void close() {
         ModManager.save();
-        LetheClient.setScreen(parent);
+        MinecraftClient.getInstance().setScreen(parent);
     }
 }
