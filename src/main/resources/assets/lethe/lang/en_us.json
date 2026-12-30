@@ -1,0 +1,35 @@
+{
+  "lethe.text.showOnF5": "Show on F5",
+  "lethe.text.attackCooldown": "Show attack cooldown",
+  "lethe.text.attackCooldownColor": "Attack cooldown color",
+  "lethe.text.showStatus": "Show HUD",
+  "lethe.text.cells": "Draw Crosshair",
+
+
+  "lethe.text.width": "Width",
+  "lethe.text.height": "Height",
+  "lethe.text.background": "Show background",
+  "lethe.text.useCustomFont": "Use custom font",
+  "lethe.text.bgColor": "Background color",
+  "lethe.text.textColor": "Text color",
+  "lethe.text.scale": "Scale",
+
+
+  "lethe.text.toggleSneak": "Toggle Crouch",
+
+  "lethe.text.pressedColor": "Key pressed color",
+  "lethe.text.hideVanillaHUD": "Hide the vanilla HUD",
+  "lethe.text.showSlots": "Show Vanilla slots",
+  "lethe.text.vertical": "Vertical layout",
+  "lethe.text.showLogo": "Show Logo on nametag",
+  "lethe.text.nameColor": "Nametag color",
+
+
+
+
+ "lethe.text.fireLower": "Low Fire Overlay",
+  "lethe.text.shieldLower": "Low Shield Overlay",
+  "lethe.text.clearWater": "Clear Water",
+  "lethe.text.clearScreen": "No pumpkin"
+
+}

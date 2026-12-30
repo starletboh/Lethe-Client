@@ -1,27 +1,27 @@
 {
   "schemaVersion": 1,
-  "id": "lunartweaks",
+  "id": "lethe",
   "version": "${version}",
   "name": "Lunartweaks Rework",
   "description": "",
   "authors": [],
   "contact": {},
-  "license": "MIT",
-  "icon": "assets/lunartweaks/icon.png",
+  "license": "GPL-3.0",
+  "icon": "assets/lethe/icon.png",
   "environment": "client",
   "entrypoints": {
     "fabric-datagen": [
-      "me.starletboh.lunartweaks.client.LunartweaksDataGenerator"
+      "me.starletboh.lethe.client.LetheDataGenerator"
     ],
     "client": [
-      "me.starletboh.lunartweaks.client.LunartweaksClient"
+      "me.starletboh.lethe.client.LetheClient"
     ],
     "main": [
-      "me.starletboh.lunartweaks.Lunartweaks"
+      "me.starletboh.lethe.Lethe"
     ]
   },
   "mixins": [
-    "lunartweaks.mixins.json"
+    "lethe.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",
