@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "me.starletboh.lunartweaks.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+  ],
+  "client": [
+    "CrystalOptimizerMixin",
+    "GuiGraphicsAccessor",
+    "MouseMixin",
+    "NametagTextMixin",
+    "OwnNametagMixin",
+    "PauseScreenMixin",
+    "ScreenEffectMixin",
+    "ShieldMixin",
+    "TitleScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

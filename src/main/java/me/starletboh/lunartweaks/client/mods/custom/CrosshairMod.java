@@ -1,0 +1,72 @@
+package me.starletboh.lunartweaks.client.mods.custom;
+
+import me.starletboh.lunartweaks.client.LunartweaksClient;
+import me.starletboh.lunartweaks.client.mods.Mod;
+import me.starletboh.lunartweaks.client.mods.ModSettings;
+import me.starletboh.lunartweaks.client.mods.SettingInfo;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+
+import java.util.Arrays;
+import java.util.List;
+
+public class CrosshairMod extends Mod {
+    public enum Shape { CROSS, DOT, CUSTOM }
+
+    public CrosshairMod() {
+        super("Better Crosshair", "crosshair", new ModSettings(), Category.UTILITY);
+
+        ModSettings s = getSettings();
+        s.set("shape", Shape.CROSS.name());
+
+        s.set("showOnF5", true);
+        s.set("attackCooldown", true);
+        s.set("attackCooldownColor", 0xFFFF5555);
+        s.set("cells", new int[15][15]);
+
+        addOption(new SettingInfo.Choice("shape",
+                Arrays.stream(Shape.values()).map(Enum::name).toList()));
+
+        addOption(new SettingInfo.Toggle("showOnF5"));
+        addOption(new SettingInfo.Toggle("attackCooldown"));
+        addOption(new SettingInfo.ColorInput("attackCooldownColor"));
+        addOption(new SettingInfo.DrawInput("cells"));
+    }
+
+    public void render(GuiGraphicsExtractor g) {
+        var mc = LunartweaksClient.MC;
+        ModSettings s = getSettings();
+        if (mc.player == null) return;
+        if (!mc.options.getCameraType().isFirstPerson() && !s.getBoolean("showOnF5", true)) return;
+
+        int cx = g.guiWidth() / 2;
+        int cy = g.guiHeight() / 2;
+        int color = s.getInt("color", 0xFFFFFFFF);
+
+        switch (s.getEnum("shape", Shape.CROSS)) {
+            case CROSS -> {
+                g.fill(cx - 5, cy, cx + 6, cy + 1, color);
+                g.fill(cx, cy - 5, cx + 1, cy, color);
+                g.fill(cx, cy + 1, cx + 1, cy + 6, color);
+            }
+            case DOT -> g.fill(cx - 1, cy - 1, cx + 1, cy + 1, color);
+            case CUSTOM -> {
+                int[][] cells = s.getColorGrid("cells", new int[15][15]);
+                for (int row = 0; row < cells.length; row++) {
+                    for (int col = 0; col < cells[row].length; col++) {
+                        if (cells[row][col] == 0) continue;
+                        int x = cx - cells[row].length / 2 + col;
+                        int y = cy - cells.length / 2 + row;
+                        g.fill(x, y, x + 1, y + 1, cells[row][col]);
+                    }
+                }
+            }
+        }
+
+        float charge = mc.player.getAttackStrengthScale(0f);
+        if (s.getBoolean("attackCooldown", true) && charge < 1f) {
+            g.fill(cx - 8, cy + 10, cx + 8, cy + 12, 0x80000000);
+            g.fill(cx - 8, cy + 10, cx - 8 + Math.round(16 * charge), cy + 12,
+                    s.getInt("attackCooldownColor", 0xFFFF5555));
+        }
+    }
+}

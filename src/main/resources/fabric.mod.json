@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "lunartweaks",
+  "version": "${version}",
+  "name": "Lunartweaks Rework",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/lunartweaks/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-datagen": [
+      "me.starletboh.lunartweaks.client.LunartweaksDataGenerator"
+    ],
+    "client": [
+      "me.starletboh.lunartweaks.client.LunartweaksClient"
+    ],
+    "main": [
+      "me.starletboh.lunartweaks.Lunartweaks"
+    ]
+  },
+  "mixins": [
+    "lunartweaks.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}"
+  }
+}
