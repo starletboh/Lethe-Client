@@ -1,5 +1,6 @@
 package me.starletboh.lethe.client.screen;
 
+import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.screen.widgets.IconButton;
@@ -64,6 +65,6 @@ public class PopupScreen extends Screen {
     @Override
     public void onClose() {
         ModManager.save();
-        minecraft.setScreen(parent);
+        LetheClient.setScreen(parent);
     }
 }

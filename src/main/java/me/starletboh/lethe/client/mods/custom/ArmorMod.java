@@ -63,7 +63,7 @@ public class ArmorMod extends HudMod {
     @Override
     protected void renderContent(GuiGraphicsExtractor g) {
         var mc = LetheClient.MC;
-        boolean editing = mc.screen instanceof HudEditorScreen;
+        boolean editing = LetheClient.getScreen() instanceof HudEditorScreen;
         boolean slots = getSettings().getBoolean("showSlots", true);
 
         for (int i = 0; i < ARMOR.length; i++) {

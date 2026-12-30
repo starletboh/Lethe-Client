@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 
 
@@ -38,10 +39,17 @@ public class LetheClient implements ClientModInitializer {
             ModManager.tick();
             if(client.player == null) return;
             while(openMenu.consumeClick()) {
-                client.setScreen(new ModMenuScreen(GuiUtils.styled("Lethe Menu"), LetheClient.MC.screen));
+                client.setScreen(new ModMenuScreen(GuiUtils.styled("Lethe Menu"), LetheClient.getScreen()));
             }
         });
         BlockListPayload.register();
 
     }
+    public static Screen getScreen() {
+        return MC.screen;
+    }
+    public static void setScreen(Screen screen) {
+        MC.setScreen(screen);
+    }
+
 }

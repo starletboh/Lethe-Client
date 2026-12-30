@@ -64,7 +64,7 @@ public class ModWidget extends AbstractWidget {
         if (event.button() == 0) {
             if (!isBlocked()) mod.toggle();
         } else if (event.button() == 1) {
-            mod.createSettingsScreen(LetheClient.MC.screen);
+            mod.createSettingsScreen(LetheClient.getScreen());
         }
     }
 

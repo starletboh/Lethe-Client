@@ -1,6 +1,7 @@
 
 package me.starletboh.lethe.client.screen.mod;
 
+import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.render.GuiUtils;
 import me.starletboh.lethe.client.render.RoundedRectState;
@@ -44,10 +45,10 @@ public class ConfirmDeleteProfileScreen extends Screen {
                                     screen.refreshProfiles();
                                 }
 
-                                minecraft.setScreen(parent);
+                                LetheClient.setScreen(parent);
                             }}).bounds(startX, buttonY, 75, 20).build());
 
-        addRenderableWidget(ButtonWidget.builder(GuiUtils.styled("NO"), button -> minecraft.setScreen(parent)).
+        addRenderableWidget(ButtonWidget.builder(GuiUtils.styled("NO"), button -> LetheClient.setScreen(parent)).
                 bounds(startX + 85, buttonY, 75, 20).build());
     }
 
@@ -72,6 +73,6 @@ public class ConfirmDeleteProfileScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        LetheClient.setScreen(parent);
     }
 }

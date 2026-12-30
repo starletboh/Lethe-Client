@@ -98,7 +98,7 @@ public abstract class Mod {
     }
 
     public void createSettingsScreen(Screen parent) {
-        LetheClient.MC.setScreen(new ModSettingsScreen(this, parent));
+        LetheClient.setScreen(new ModSettingsScreen(this, parent));
     }
     protected void onEnable() {}
 

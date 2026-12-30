@@ -1,5 +1,6 @@
 package me.starletboh.lethe.client.screen.mod;
 
+import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.Mod;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.mods.ModSettings;
@@ -104,7 +105,7 @@ public class ModSettingsScreen extends Screen {
 
             case SettingInfo.ColorInput c -> helper.addChild(new PopupButton(
                     styled(key + ":"),
-                    () -> minecraft.setScreen(new PopupScreen(styled(""), this,
+                    () -> LetheClient.setScreen(new PopupScreen(styled(""), this,
                             new ColorPickerWidget(styled(key + ":"),
                                     settings.getInt(key, 0xFFFFFFFF), color -> settings.set(key, color)))), 15, 15, (graphics, ok,k ) -> {
 
@@ -147,7 +148,7 @@ public class ModSettingsScreen extends Screen {
 
             case SettingInfo.DrawInput d -> helper.addChild(new PopupButton(
                     styled(key + ":"),
-                    () -> minecraft.setScreen(new PopupScreen(styled(key + ":"), this,
+                    () -> LetheClient.setScreen(new PopupScreen(styled(key + ":"), this,
                             new DrawWidget(styled(key),
                                     settings.getColorGrid(key, new int[15][15]),
                                     cells -> settings.set(key, cells)))),
@@ -242,6 +243,6 @@ public class ModSettingsScreen extends Screen {
     @Override
     public void onClose() {
         ModManager.save();
-        minecraft.setScreen(parent);
+        LetheClient.setScreen(parent);
     }
 }

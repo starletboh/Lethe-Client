@@ -1,7 +1,7 @@
 package me.starletboh.lethe.client.screen.widgets;
 
 import me.starletboh.lethe.client.LetheClient;
-import me.starletboh.lethe.client.render.GuiUtils;
+
 import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.render.SvgIcons;
 import me.starletboh.lethe.client.screen.Theme;

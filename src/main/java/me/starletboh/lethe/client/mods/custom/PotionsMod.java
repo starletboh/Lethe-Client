@@ -43,7 +43,7 @@ public class PotionsMod extends HudMod {
         if (mc.player != null) effects.addAll(mc.player.getActiveEffects());
 
 
-        if (effects.isEmpty() && mc.screen instanceof HudEditorScreen) {
+        if (effects.isEmpty() && LetheClient.getScreen() instanceof HudEditorScreen) {
             effects.add(new MobEffectInstance(MobEffects.SPEED, 1800, 1));
         }
 

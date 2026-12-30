@@ -60,8 +60,8 @@ public class PauseScreenMixin extends Screen {
         }
         this.addRenderableWidget(
                 new LTLogoButton(btnX - customPadding-8-6, btnY-(btnHeight/2)+10, 20, 20, Component.empty(),
-                        () -> LetheClient.MC.setScreen(
-                                new ModMenuScreen(GuiUtils.styled("Open the Lethe Menu"), LetheClient.MC.screen)))
+                        () -> LetheClient.setScreen(
+                                new ModMenuScreen(GuiUtils.styled("Open the Lethe Menu"), LetheClient.getScreen())))
 
                 );
 

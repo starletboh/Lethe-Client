@@ -19,6 +19,7 @@ public class NametagTextMixin {
         NametagMod mod = ModManager.getMod(NametagMod.class);
         var player = Minecraft.getInstance().player;
         if (mod != null && mod.isActive() && entity == player) {
+            assert player != null;
             cir.setReturnValue(mod.decorate(player.getName().getString()));
         }
     }
