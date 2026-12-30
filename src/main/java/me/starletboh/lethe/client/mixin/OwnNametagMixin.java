@@ -18,7 +18,7 @@ public class OwnNametagMixin {
     private void showOwnName(LivingEntity entity, double distance, CallbackInfoReturnable<Boolean> cir) {
         NametagMod mod = ModManager.getMod(NametagMod.class);
         if (mod != null && mod.isActive() && entity == Minecraft.getInstance().player
-                && LetheClient.MC.gui.hud.isHidden()) {
+                && !LetheClient.MC.gui.hud.isHidden()) {
             cir.setReturnValue(true);
         }
     }
