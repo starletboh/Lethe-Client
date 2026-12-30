@@ -1,5 +1,6 @@
 package me.starletboh.lethe.client.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.mods.custom.CpsMod;
@@ -26,16 +27,16 @@ public class MouseMixin {
 
 
 
-        if (rawButtonInfo.button() == 0) {
+        if (rawButtonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             cps.registerLeftClick();
-        } else if (rawButtonInfo.button() == 1) {
+        } else if (rawButtonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             cps.registerRightClick();
         }
     }
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
     private void onScroll(long windowPointer, double xOffset, double yOffset, CallbackInfo ci) {
         if (LetheClient.MC.player == null || LetheClient.MC.level == null) return;
-        if (LetheClient.MC.gui.screen() != null) return;
+        if (LetheClient.getScreen() != null) return;
 
         ZoomMod zoom = ZoomMod.active();
         if (zoom != null && zoom.isZooming() && zoom.isOptionActive("scrollZoom")) {

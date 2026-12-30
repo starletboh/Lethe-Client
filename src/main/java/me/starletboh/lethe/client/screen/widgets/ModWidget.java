@@ -1,5 +1,6 @@
 package me.starletboh.lethe.client.screen.widgets;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.Mod;
 import me.starletboh.lethe.client.network.BlockListPayload;
@@ -61,16 +62,16 @@ public class ModWidget extends AbstractWidget {
 
     @Override
     public void onClick(@NonNull MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
+        if (event.buttonInfo().button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (!isBlocked()) mod.toggle();
-        } else if (event.button() == 1) {
+        } else if (event.buttonInfo().button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             mod.createSettingsScreen(LetheClient.MC.gui.screen());
         }
     }
 
     @Override
     protected boolean isValidClickButton(MouseButtonInfo info) {
-        return info.button() == 0 || info.button() == 1;
+        return info.button() == InputConstants.MOUSE_BUTTON_LEFT || info.button() == InputConstants.MOUSE_BUTTON_RIGHT;
     }
 
     @Override

@@ -1,6 +1,7 @@
 
 package me.starletboh.lethe.client.screen.widgets;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.render.RoundedRectState;
@@ -118,12 +119,12 @@ public class ProfileWidget extends AbstractWidget {
                 ModManager.getActiveProfile()
         );
 
-        if (event.button() == 0) {
+        if (event.buttonInfo().button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (!active) {
                 ModManager.setActiveProfile(profile);
             }
 
-        } else if (event.button() == 1) {
+        } else if (event.buttonInfo().button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             if (!active) {
                 onDelete.accept(profile);
             }
@@ -132,7 +133,7 @@ public class ProfileWidget extends AbstractWidget {
 
     @Override
     protected boolean isValidClickButton(MouseButtonInfo info) {
-        return info.button() == 0 || info.button() == 1;
+        return info.button() == InputConstants.MOUSE_BUTTON_LEFT || info.button() == InputConstants.MOUSE_BUTTON_RIGHT;
     }
 
     @Override

@@ -7,7 +7,7 @@ import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.network.BlockListPayload;
 
 import me.starletboh.lethe.client.render.GuiUtils;
-import me.starletboh.lethe.client.render.RoundedRectState;
+
 import me.starletboh.lethe.client.screen.mod.ModMenuScreen;
 import net.fabricmc.api.ClientModInitializer;
 
@@ -28,8 +28,8 @@ public class LetheClient implements ClientModInitializer {
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath(MOD_ID, "main")
     );
-    private static final KeyMapping openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping("key."+MOD_ID+".openMenu", InputConstants.Type.KEYSYM, InputConstants.KEY_RSHIFT, CATEGORY));
-    public static final KeyMapping zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key."+MOD_ID+".zoom", InputConstants.Type.KEYSYM, InputConstants.KEY_C, CATEGORY));
+    private static final KeyMapping openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping("key."+MOD_ID+".openMenu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, CATEGORY));
+    public static final KeyMapping zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key."+MOD_ID+".zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY));
 
     @Override
     public void onInitializeClient() {

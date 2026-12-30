@@ -1,5 +1,6 @@
 package me.starletboh.lethe.client.screen.mod;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.HudMod;
 import me.starletboh.lethe.client.mods.Mod;
@@ -88,11 +89,11 @@ public class HudEditorScreen extends Screen {
         HudMod mod = modAt(event.x(), event.y());
         if (mod == null) return super.mouseClicked(event, doubleClick);
 
-        if (event.button() == 0) {
+        if (event.buttonInfo().button() == InputConstants.MOUSE_BUTTON_LEFT) {
             dragging = mod;
             grabX = event.x() - mod.getX();
             grabY = event.y() - mod.getY();
-        } else if (event.button() == 1) {
+        } else if (event.buttonInfo().button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             mod.createSettingsScreen(this);
         }
         return true;

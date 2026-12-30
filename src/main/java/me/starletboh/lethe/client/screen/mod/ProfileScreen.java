@@ -1,5 +1,6 @@
 package me.starletboh.lethe.client.screen.mod;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.mods.ModManager;
 import me.starletboh.lethe.client.render.GuiUtils;
@@ -18,7 +19,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
+
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -161,7 +162,7 @@ public class ProfileScreen extends Screen {
 
     @Override
     public boolean keyPressed(@NonNull KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ENTER && profileName.isFocused()) {
+        if (event.key() == InputConstants.KEY_RETURN && profileName.isFocused()) {
             create();
             return true;
         }
