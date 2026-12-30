@@ -150,11 +150,7 @@ public class ServerMod extends HudMod implements HudRenderable {
 
         byte[] icon = server.getIconBytes();
 
-        System.out.println(
-                icon == null
-                        ? "Server icon is NULL"
-                        : "Server icon bytes: " + icon.length
-        );
+
         updateIconCache(icon);
 
         int textWidth = GuiUtils.getWidth(cachedComponent);
