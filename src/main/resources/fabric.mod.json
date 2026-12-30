@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "Lethe Client",
   "description": "",
-  "authors": [],
+  "authors": ["Starlet"],
   "contact": {},
   "license": "GPL-3.0",
   "icon": "assets/lethe/textures/lethe.png",
