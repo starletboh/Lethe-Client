@@ -97,7 +97,7 @@ public class ServerMod extends HudMod implements HudRenderable {
             MC.getTextureManager().register(SERVER_ICON, iconTexture);
             iconIdentifier = SERVER_ICON;
 
-            System.out.println("Server icon loaded: " + iconWidth + "x" + iconHeight);
+
 
         } catch (IOException e) {
             System.err.println("Failed to decode server icon:");
@@ -147,11 +147,7 @@ public class ServerMod extends HudMod implements HudRenderable {
 
         byte[] icon = server.getIconBytes();
 
-        System.out.println(
-                icon == null
-                        ? "Server icon is NULL"
-                        : "Server icon bytes: " + icon.length
-        );
+
         updateIconCache(icon);
 
         int textWidth = GuiUtils.getWidth(cachedComponent);
