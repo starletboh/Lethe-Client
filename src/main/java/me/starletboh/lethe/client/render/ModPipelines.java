@@ -1,15 +1,16 @@
 package me.starletboh.lethe.client.render;
 
-
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+
 import me.starletboh.lethe.client.LetheClient;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+
 import net.minecraft.resources.Identifier;
 
 public final class ModPipelines {
@@ -23,7 +24,7 @@ public final class ModPipelines {
             .addAttribute("UV2", GpuFormat.RG16_SINT)
             .build();
 
-    public static final RenderPipeline ROUNDED = RenderPipelines.register(
+    public static final GuiPipeline ROUNDED = GuiPipeline.of(() ->
             RenderPipeline.builder()
                     .withLocation(id("pipeline/rounded"))
                     .withVertexShader(id("core/rounded"))
@@ -33,8 +34,8 @@ public final class ModPipelines {
                     .withColorTargetState(0, new ColorTargetState(BlendFunction.TRANSLUCENT))
                     .withVertexBinding(0, FORMAT)
                     .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                    .build());
-
+                    .build()
+    );
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(LetheClient.MOD_ID, path);
     }

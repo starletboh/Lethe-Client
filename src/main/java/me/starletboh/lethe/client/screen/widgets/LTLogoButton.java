@@ -5,10 +5,12 @@ import me.starletboh.lethe.client.LetheClient;
 import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.screen.Theme;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -25,7 +27,7 @@ public class LTLogoButton extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         int x = getX();
         int y = getY();
 
@@ -37,12 +39,12 @@ public class LTLogoButton extends AbstractWidget {
                 isHovered() ? 0xFFFFFFFF : 0xFF444444);
 
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, LOGO, x, y, 0, 0,
+        graphics.blit(GuiPipeline.TEXTURED, LOGO, x, y, 0, 0,
                 width, height, width, height,
                 isHovered() ? 0xFFFFFFFF : 0xCCFFFFFF);
 
         if (isHovered()) {
-            graphics.setTooltipForNextFrame(LetheClient.MC.font, getMessage(), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(LetheClient.MC.font, getMessage(), graphics.mouseX(), graphics.mouseY());
         }
     }
 

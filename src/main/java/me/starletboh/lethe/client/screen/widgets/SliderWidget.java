@@ -57,9 +57,8 @@ public abstract class SliderWidget extends AbstractWidget.WithInactiveMessage {
 
     }
 
-    public void extractWidgetRenderState(final @NonNull GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-        boolean hover = mouseX >= this.getX() && mouseX < this.getX() + this.width
-                && mouseY >= this.getY()  && mouseY < this.getY() + this.getHeight();
+    public void extractWidgetRenderState(final @NonNull GuiGraphicsExtractor graphics) {
+        boolean hover = isHovered();
         RoundedRectState.draw(graphics, this.getX(), this.getY(), this.getWidth(), this.getHeight(), Theme.RADIUS, hover ? Theme.BG_HOVER : Theme.BG);
         RoundedRectState.border(graphics, this.getX(), this.getY(), this.getWidth(), this.getHeight(), Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
 
@@ -120,7 +119,7 @@ public abstract class SliderWidget extends AbstractWidget.WithInactiveMessage {
 
     protected void setValue(final double newValue) {
         double oldValue = this.value;
-        this.value = Mth.clamp(newValue, (double)0.0F, (double)1.0F);
+        this.value = Math.clamp(newValue, (double)0.0F, (double)1.0F);
         if (oldValue != this.value) {
             this.applyValue();
         }

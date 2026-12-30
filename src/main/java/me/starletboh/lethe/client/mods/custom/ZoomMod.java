@@ -8,7 +8,7 @@ import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.mods.SettingInfo;
 
 
-import net.minecraft.util.Mth;
+
 
 import static me.starletboh.lethe.client.LetheClient.zoomKey;
 
@@ -63,7 +63,7 @@ public class ZoomMod extends Mod {
     public void adjustZoom(double scrollDelta) {
         if (!isZooming() || !isOptionActive("scrollZoom")) return;
         float step = (float) (-scrollDelta * 0.05f);
-        targetZoom = Mth.clamp(targetZoom + step, MIN_ZOOM, MAX_ZOOM);
+        targetZoom = Math.clamp(targetZoom + step, MIN_ZOOM, MAX_ZOOM);
     }
 
     public float getFovMultiplier(float originalFov) {

@@ -53,7 +53,7 @@ public class ConfirmDeleteProfileScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         int x = (width - PANEL_WIDTH) / 2;
         int y = (height - PANEL_HEIGHT) / 2;
 
@@ -68,7 +68,7 @@ public class ConfirmDeleteProfileScreen extends Screen {
         graphics.centeredText(font, Component.literal("This cannot be undone!"), width / 2, y + 43, Theme.TEXT);
 
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
 
     @Override

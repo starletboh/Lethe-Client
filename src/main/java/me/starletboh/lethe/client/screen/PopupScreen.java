@@ -50,16 +50,18 @@ public class PopupScreen extends Screen {
 
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        parent.extractBackground(g, -1, -1, a);
-        g.nextStratum();
-        parent.extractRenderState(g, -1, -1, a);
-        g.nextStratum();
+    public void extractBackground(final GuiGraphicsExtractor g) {
+        if (parent != null) {
+            Screen.extractBackgroundScreen(g, parent);
+            g.nextStratum();
+        }
 
-        g.fill(0, 0, width, height, 0x99000000);
+        g.fillGradient(0, 0, width, height, 0x99000000, 0x99000000);
         RoundedRectState.draw(g, boxX, boxY, boxW, boxH, 8, Theme.BG);
         RoundedRectState.border(g, boxX, boxY, boxW, boxH, 8, 1, Theme.BORDER);
-        g.centeredText(font, title, boxX + boxW / 2, boxY + 11, Theme.TEXT);
+
+        int textX = boxX + boxW / 2 - font.width(title) / 2;
+        g.text(font, title, textX, boxY + 11, Theme.TEXT, false);
     }
 
     @Override

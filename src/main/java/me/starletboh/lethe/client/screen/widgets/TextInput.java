@@ -251,7 +251,7 @@ public class TextInput extends AbstractWidget {
     }
 
     public void setCursorPosition(final int pos) {
-        this.cursorPos = Mth.clamp(pos, 0, this.value.length());
+        this.cursorPos = Math.clamp(pos, 0, this.value.length());
         this.scrollTo(this.cursorPos);
     }
 
@@ -398,12 +398,11 @@ public class TextInput extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+    public void extractWidgetRenderState(final GuiGraphicsExtractor graphics) {
         if (this.isVisible()) {
 
 
-            boolean hover = mouseX >= this.getX() && mouseX < this.getX() + this.width
-                    && mouseY >= this.getY()  && mouseY < this.getY() + this.getHeight();
+            boolean hover = isHovered();
             RoundedRectState.draw(graphics, this.getX(), this.getY(), this.getWidth(), this.getHeight(), Theme.RADIUS, hover ? Theme.BG_HOVER : Theme.BG);
             RoundedRectState.border(graphics, this.getX(), this.getY(), this.getWidth(), this.getHeight(), Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
 
@@ -415,7 +414,7 @@ public class TextInput extends AbstractWidget {
             boolean cursorOnScreen = relCursorPos >= 0 && relCursorPos <= displayed.length();
             boolean showCursor = this.isFocused() && TextCursorUtils.isCursorVisible(Util.getMillis() - this.focusedTime) && cursorOnScreen;
             int drawX = this.textX;
-            int relHighlightPos = Mth.clamp(this.highlightPos - this.displayPos, 0, displayed.length());
+            int relHighlightPos = Math.clamp(this.highlightPos - this.displayPos, 0, displayed.length());
             if (!displayed.isEmpty()) {
                 String half = cursorOnScreen ? displayed.substring(0, relCursorPos) : displayed;
                 FormattedCharSequence charSequence = this.applyFormat(half, this.displayPos);
@@ -574,7 +573,7 @@ public class TextInput extends AbstractWidget {
     }
 
     public void setHighlightPos(final int pos) {
-        this.highlightPos = Mth.clamp(pos, 0, this.value.length());
+        this.highlightPos = Math.clamp(pos, 0, this.value.length());
         this.scrollTo(this.highlightPos);
     }
 
@@ -594,7 +593,7 @@ public class TextInput extends AbstractWidget {
                 this.displayPos = this.displayPos - (this.displayPos - pos);
             }
 
-            this.displayPos = Mth.clamp(this.displayPos, 0, this.value.length());
+            this.displayPos = Math.clamp(this.displayPos, 0, this.value.length());
         }
     }
 

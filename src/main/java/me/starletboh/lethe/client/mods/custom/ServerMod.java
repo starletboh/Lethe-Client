@@ -6,12 +6,14 @@ import me.starletboh.lethe.client.mods.HudRenderable;
 import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.render.GuiUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-import java.io.IOException;
+
 import java.util.Arrays;
 
 import static me.starletboh.lethe.client.LetheClient.MC;
@@ -26,7 +28,7 @@ public class ServerMod extends HudMod implements HudRenderable {
     private int iconHeight;
     private byte[] cachedIconBytes;
     private Identifier iconIdentifier;
-    private DynamicTexture iconTexture;
+    private TextureResources iconTexture;
     private static final Identifier SERVER_ICON =
             Identifier.fromNamespaceAndPath(MOD_ID, "server_icon");
     public ServerMod() {
@@ -75,13 +77,7 @@ public class ServerMod extends HudMod implements HudRenderable {
 
         releaseIcon();
 
-        if (icon == null || icon.length == 0) {
-            cachedIconBytes = null;
-            return;
-        }
-
-
-        cachedIconBytes = icon.clone();
+        if (icon == null || icon.length == 0) return;
 
         try {
             NativeImage image = NativeImage.read(icon);
@@ -89,18 +85,21 @@ public class ServerMod extends HudMod implements HudRenderable {
             iconWidth = image.getWidth();
             iconHeight = image.getHeight();
 
-            iconTexture = new DynamicTexture(
+            iconTexture = TextureResources.from2dImage(
                     () -> "lethe_server_icon",
                     image
             );
 
-            MC.getTextureManager().register(SERVER_ICON, iconTexture);
+            cachedIconBytes = icon.clone();
             iconIdentifier = SERVER_ICON;
 
-            System.out.println("Server icon loaded: " + iconWidth + "x" + iconHeight);
+            MC.getTextureManager().registerProvider(
+                    SERVER_ICON,
+                    new ExternalTextureProvider(iconTexture)
+            );
 
-        } catch (IOException e) {
-            System.err.println("Failed to decode server icon:");
+        } catch (Exception e) {
+            System.err.println("Failed to load server icon:");
             e.printStackTrace();
         }
     }
@@ -108,6 +107,10 @@ public class ServerMod extends HudMod implements HudRenderable {
     private void releaseIcon() {
         if (iconIdentifier != null) {
             MC.getTextureManager().release(iconIdentifier);
+        }
+
+        if (iconTexture != null) {
+            iconTexture.close();
         }
 
         iconIdentifier = null;
@@ -172,7 +175,7 @@ public class ServerMod extends HudMod implements HudRenderable {
             int iconY = (getBaseHeight() - iconSize) / 2;
 
             graphicsExtractor.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     iconIdentifier,
                     x,
                     iconY,

@@ -53,7 +53,7 @@ public class DrawWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g) {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
                 int x = getX() + col * cell, y = getY() + row * cell;
@@ -63,7 +63,7 @@ public class DrawWidget extends AbstractWidget {
         }
 
         placePicker();
-        picker.extractRenderState(g, mouseX, mouseY, a);
+        picker.extractRenderState(g);
     }
 
     @Override

@@ -174,7 +174,7 @@ public class ModSettingsScreen extends Screen {
         scroll = Math.clamp(scroll, 0, maxScroll);
         scrolled.forEach((widget, baseY) -> {
             widget.setY(baseY - (int) scroll);
-            widget.visible = widget.getBottom() > viewTop && widget.getY() < viewBottom;
+            widget.setVisible(widget.getBottom() > viewTop && widget.getY() < viewBottom);
         });
     }
 
@@ -183,19 +183,19 @@ public class ModSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor g) {
         int panelH = height - MARGIN * 2;
         RoundedRectState.draw(g, left, MARGIN, PANEL_W, panelH, 8, 0xF0101010);
         RoundedRectState.border(g, left, MARGIN, PANEL_W, panelH, 8, 1, Theme.BORDER);
         g.centeredText(font, styled(mod.getName()), width / 2, MARGIN + 13, Theme.TEXT);
 
-        super.extractRenderState(g, mouseX, mouseY, a);
+        super.extractRenderState(g);
 
-        boolean inside = inView(mouseX, mouseY);
+        boolean inside = inView(g.mouseX(), g.mouseY());
         g.enableScissor(left, viewTop, left + PANEL_W, viewBottom);
         RoundedRectState.clip = new ScreenRectangle(left, viewTop, PANEL_W, viewBottom - viewTop);
         for (AbstractWidget widget : scrolled.keySet()) {
-            widget.extractRenderState(g, inside ? mouseX : -1, inside ? mouseY : -1, a);
+            widget.extractRenderState(g);
         }
         RoundedRectState.clip = null;
         g.disableScissor();
@@ -211,8 +211,8 @@ public class ModSettingsScreen extends Screen {
         }
 
         for (AbstractWidget widget : scrolled.keySet()) {
-            if (widget instanceof ChoiceWidget choice && choice.visible) {
-                choice.extractList(g, mouseX, mouseY);
+            if (widget instanceof ChoiceWidget choice && choice.isVisible()) {
+                choice.extractList(g, g.mouseX(), g.mouseY());
             }
         }
     }

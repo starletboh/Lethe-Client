@@ -28,7 +28,7 @@ public class PopupButton extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g) {
         RoundedRectState.draw(g, getX(), getY(), width, height, Theme.RADIUS,
                 isHovered() ? Theme.BG_HOVER : Theme.BG);
         RoundedRectState.border(g, getX(), getY(), width, height, Theme.RADIUS, 1, Theme.BORDER);

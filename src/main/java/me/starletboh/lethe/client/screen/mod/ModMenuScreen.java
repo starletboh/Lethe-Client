@@ -112,12 +112,12 @@ public class ModMenuScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         RoundedRectState.draw(graphics, gridX - 5, gridY, gridWidth + 10, gridHeight, Theme.RADIUS, Theme.BG);
 
         RoundedRectState.border(graphics, gridX - 5, gridY, gridWidth + 10, gridHeight, Theme.RADIUS, Theme.BORDER_THICKNESS, Theme.BORDER);
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
 
     @Override

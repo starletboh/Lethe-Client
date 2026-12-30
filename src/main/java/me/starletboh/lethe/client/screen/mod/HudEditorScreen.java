@@ -48,18 +48,18 @@ public class HudEditorScreen extends Screen {
 
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void extractBackground(@NonNull GuiGraphicsExtractor g) {
         g.fill(0, 0, width, height, 0x66000000);
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractRenderState(g, mouseX, mouseY, a);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
 
         for (int x = 0; x < width; x += gridSize) g.fill(x, 0, x + 1, height, 0x30FFFFFF);
         for (int y = 0; y < height; y += gridSize) g.fill(0, y, width, y + 1, 0x30FFFFFF);
 
-        HudMod hovered = dragging != null ? dragging : modAt(mouseX, mouseY);
+        HudMod hovered = dragging != null ? dragging : modAt(g.mouseX(), g.mouseY());
 
         for (Mod mod : ModManager.getRegisteredMods()) {
             if (!(mod instanceof HudMod hud) || !hud.isEnabled()) continue;
@@ -78,7 +78,7 @@ public class HudEditorScreen extends Screen {
         }
 
         if (hovered != null) {
-            g.setTooltipForNextFrame(font, Component.literal(hovered.getName()), mouseX, mouseY);
+            g.setTooltipForNextFrame(font, Component.literal(hovered.getName()), g.mouseX(), g.mouseY());
         }
         g.centeredText(font, "Grid: " + gridSize + "  |  Scroll to zoom, Shift for free move",
                 width / 2, height - 14, Theme.TEXT_MUTED);

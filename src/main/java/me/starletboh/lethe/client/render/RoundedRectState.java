@@ -2,9 +2,10 @@ package me.starletboh.lethe.client.render;
 
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+
 import me.starletboh.lethe.client.mixin.GuiGraphicsAccessor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -47,7 +48,7 @@ public record RoundedRectState(Matrix3x2f pose, int x, int y, int w, int h,
     }
 
     @Override
-    public @NonNull RenderPipeline pipeline() {
+    public GuiPipeline pipeline() {
         return ModPipelines.ROUNDED;
     }
 

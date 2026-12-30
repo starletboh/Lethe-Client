@@ -8,8 +8,9 @@ import me.starletboh.lethe.client.render.GuiUtils;
 import me.starletboh.lethe.client.screen.mod.HudEditorScreen;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.RenderPipelines;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -55,7 +56,7 @@ public class PotionsMod extends HudMod {
             MobEffectInstance effect = effects.get(i);
             int y = i * ROW;
 
-            g.blitSprite(RenderPipelines.GUI_TEXTURED,
+            g.blitSprite(GuiPipeline.TEXTURED,
                     Hud.getMobEffectSprite(effect.getEffect()), 2, y + 2, 18, 18);
 
             int level = effect.getAmplifier();

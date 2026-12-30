@@ -65,7 +65,7 @@ public class CategoryButton extends AbstractWidget {
         }
     }
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         int x = getX();
         int y = getY();
 
@@ -85,7 +85,7 @@ public class CategoryButton extends AbstractWidget {
         graphics.text(font, label, textX, textY, Theme.TEXT);
 
         if (isHovered() && !tooltip.equals(Component.empty())) {
-            graphics.setTooltipForNextFrame(LetheClient.MC.font, tooltip, mouseX, mouseY);
+            graphics.setTooltipForNextFrame(LetheClient.MC.font, tooltip, graphics.mouseX(), graphics.mouseY());
         }
     }
 

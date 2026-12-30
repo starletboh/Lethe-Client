@@ -36,30 +36,30 @@ public class ModManager {
         for(Mod mod: registeredMods) {
             if(mod instanceof HudMod) {
                 Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, mod.getId());
-                HudElementRegistry.addLast(id, (graphicsExtractor, deltaTracker) ->{
+                HudElementRegistry.addLast(id, (graphicsExtractor) ->{
                     if (mod.isActive() && !(LetheClient.getScreen() instanceof HudEditorScreen)) {
                         ((HudMod) mod).renderHud(graphicsExtractor);
                     }
                 } );
             }
         }
-        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (graphics, delta) -> {
+        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (graphics) -> {
             Mod mod = getModById("crosshair");
             if (mod instanceof CrosshairMod crosshair && crosshair.isActive()) {
                 crosshair.render(graphics);
             } else {
-                vanilla.extractRenderState(graphics, delta);
+                vanilla.extractRenderState(graphics);
             }
         });
-        HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, vanilla -> (graphics, delta) -> {
+        HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, vanilla -> (graphics) -> {
             boolean hide = getModById("potions") instanceof PotionsMod potions && potions.hidesVanilla();
-            if (!hide) vanilla.extractRenderState(graphics, delta);
+            if (!hide) vanilla.extractRenderState(graphics);
         });
-        HudElementRegistry.replaceElement(VanillaHudElements.MISC_OVERLAYS, vanilla -> (graphics, delta) -> {
+        HudElementRegistry.replaceElement(VanillaHudElements.MISC_OVERLAYS, vanilla -> (graphics) -> {
             OverlaysFixMod view = OverlaysFixMod.active();
             boolean clear = view != null && view.isOptionActive("clearScreen")
                     && !(MC.player != null && MC.player.isScoping());
-            if (!clear) vanilla.extractRenderState(graphics, delta);
+            if (!clear) vanilla.extractRenderState(graphics);
         });
 
     }

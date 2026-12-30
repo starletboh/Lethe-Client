@@ -59,9 +59,8 @@ public abstract class ButtonWidget extends AbstractButton {
             return component.copy()
                     .withStyle(style -> style.withFont(GuiUtils.FONT));
         }
-        protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-            boolean hover = mouseX >= this.getX() && mouseX < this.getX() + this.width
-                    && mouseY >= this.getY()  && mouseY < this.getY() + this.getHeight();
+        protected void extractContents(final GuiGraphicsExtractor graphics) {
+            boolean hover = isHovered();
             RoundedRectState.draw(graphics, this.getX(), this.getY(), this.width, this.height, Theme.RADIUS, hover ? Theme.BG_HOVER : Theme.BG);
             RoundedRectState.border(graphics, this.getX(), this.getY(), this.width, this.height, Theme.RADIUS, Theme.BORDER_THICKNESS, hover ? Theme.BORDER_HOVER : Theme.BORDER);
             Component text = styled(getMessage());

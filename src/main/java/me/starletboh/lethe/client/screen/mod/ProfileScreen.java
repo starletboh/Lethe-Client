@@ -116,12 +116,12 @@ public class ProfileScreen extends Screen {
         scroll = Math.clamp(scroll, 0, maxScroll);
         cards.forEach((widget, baseY) -> {
             widget.setY(baseY - (int) scroll);
-            widget.visible = widget.getBottom() > viewTop && widget.getY() < viewBottom;
+            widget.setVisible(widget.getBottom() > viewTop && widget.getY() < viewBottom);
         });
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor g) {
         int panelH = height - MARGIN * 2;
         RoundedRectState.draw(g, panelX, MARGIN, panelW, panelH, 8, Theme.BG);
         RoundedRectState.border(g, panelX, MARGIN, panelW, panelH, 8, 1, Theme.BORDER);
@@ -131,13 +131,13 @@ public class ProfileScreen extends Screen {
                 width / 2, MARGIN + 22, Theme.TEXT_MUTED);
         g.centeredText(font, error, width / 2, MARGIN + 64, Theme.DISABLED);
 
-        super.extractRenderState(g, mouseX, mouseY, a);
+        super.extractRenderState(g);
 
-        boolean inside = mouseY >= viewTop && mouseY < viewBottom;
+        boolean inside = g.mouseY() >= viewTop && g.mouseY() < viewBottom;
         g.enableScissor(panelX, viewTop, panelX + panelW, viewBottom);
         RoundedRectState.clip = new ScreenRectangle(panelX, viewTop, panelW, viewBottom - viewTop);
         for (AbstractWidget card : cards.keySet()) {
-            card.extractRenderState(g, inside ? mouseX : -1, inside ? mouseY : -1, a);
+            card.extractRenderState(g);
         }
         RoundedRectState.clip = null;
         g.disableScissor();

@@ -6,11 +6,14 @@ import me.starletboh.lethe.client.render.RoundedRectState;
 import me.starletboh.lethe.client.screen.Theme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+
+
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -75,8 +78,13 @@ public class ColorPickerWidget extends AbstractWidget {
             }
         }
 
+        TextureResources resources = TextureResources.from2dImage(
+                () -> "Lethe color wheel",
+                image
+        );
+
         Minecraft.getInstance().getTextureManager()
-                .register(WHEEL, new DynamicTexture(() -> "Lethe color wheel", image));
+                .registerProvider(WHEEL, new ExternalTextureProvider(resources));
         wheelReady = true;
     }
 
@@ -114,7 +122,7 @@ public class ColorPickerWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g) {
 
         RoundedRectState.draw(g, getX(), getY(), width, height, Theme.RADIUS, Theme.BG);
 
@@ -127,7 +135,7 @@ public class ColorPickerWidget extends AbstractWidget {
         createWheel();
         int shade = Math.round(value * 255);
         int tint = 0xFF000000 | (shade << 16) | (shade << 8) | shade;
-        g.blit(RenderPipelines.GUI_TEXTURED, WHEEL, x, y, 0, 0,
+        g.blit(GuiPipeline.TEXTURED, WHEEL, x, y, 0, 0,
                 SIZE, SIZE, SIZE, SIZE, tint);
 
 
@@ -152,8 +160,9 @@ public class ColorPickerWidget extends AbstractWidget {
         }
 
 
-        boolean hover = mouseX >= x && mouseX < x + SIZE
-                && mouseY >= y + BUTTON_Y && mouseY < y + BUTTON_Y + BUTTON_H;
+//        boolean hover = mouseX >= x && mouseX < x + SIZE
+//                && mouseY >= y + BUTTON_Y && mouseY < y + BUTTON_Y + BUTTON_H;
+        boolean hover = isHovered();
         RoundedRectState.draw(g, x,  y+ BUTTON_Y, SIZE, BUTTON_H, Theme.RADIUS, hover ? 0xFF555555 : 0xFF333333);
 
         g.centeredText(Minecraft.getInstance().font, "Revert", x + SIZE / 2, y + BUTTON_Y + 3, 0xFFFFFFFF);

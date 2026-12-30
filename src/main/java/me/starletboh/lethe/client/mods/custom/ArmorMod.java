@@ -6,7 +6,8 @@ import me.starletboh.lethe.client.mods.ModSettings;
 import me.starletboh.lethe.client.mods.SettingInfo;
 import me.starletboh.lethe.client.screen.mod.HudEditorScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -72,7 +73,7 @@ public class ArmorMod extends HudMod {
 
 
             if (slots || editing) {
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT,
+                g.blitSprite(GuiPipeline.TEXTURED, SLOT,
                         29, 24,
                         0, 1,
                         x - 1, y - 1,

@@ -26,14 +26,14 @@ public class IconButton extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g) {
         RoundedRectState.draw(g, getX(), getY(), width, height, Theme.RADIUS,
                 isHovered() ? Theme.BG_HOVER : Theme.BG);
         if(showBorder) RoundedRectState.border(g, getX(), getY(), width, height, Theme.RADIUS,Theme.BORDER_THICKNESS,
                 isHovered() ? Theme.BORDER_HOVER : Theme.BORDER);
         SvgIcons.draw(g, icon, getX() + 4, getY() + 4, 12, Theme.TEXT);
         if (isHovered() && !this.hoverMessage.equals(Component.empty())) {
-            g.setTooltipForNextFrame(LetheClient.MC.font, hoverMessage, mouseX, mouseY);
+            g.setTooltipForNextFrame(LetheClient.MC.font, hoverMessage, g.mouseX(), g.mouseY());
         }
     }
 

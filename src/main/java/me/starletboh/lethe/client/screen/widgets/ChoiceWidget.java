@@ -46,7 +46,7 @@ public class ChoiceWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g) {
         drawRow(g, selected + (open ? "  ^" : "  >"), getY(), height,
                 isHovered() ? Theme.BG_HOVER : Theme.BG);
     }

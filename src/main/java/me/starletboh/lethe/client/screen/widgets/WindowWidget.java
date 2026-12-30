@@ -60,7 +60,7 @@ public class WindowWidget extends AbstractWidget {
     private int eyeX() { return closeX() - BTN - 2; }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g) {
         var font = Minecraft.getInstance().font;
         layout();
 
@@ -68,13 +68,13 @@ public class WindowWidget extends AbstractWidget {
         RoundedRectState.border(g, getX(), getY(), width, height, Theme.RADIUS, 1, Theme.BORDER);
         g.text(font, getMessage(), getX() + PAD, getY() + 5, Theme.TEXT);
         g.centeredText(font, "👁", eyeX() + BTN / 2, getY() + 5,
-                over(mouseX, mouseY, eyeX()) ? Theme.TEXT : Theme.TEXT_MUTED);
+                over(g.mouseX(), g.mouseY(), eyeX()) ? Theme.TEXT : Theme.TEXT_MUTED);
         g.centeredText(font, "✕", closeX() + BTN / 2, getY() + 5,
-                over(mouseX, mouseY, closeX()) ? Theme.TEXT : Theme.TEXT_MUTED);
+                over(g.mouseX(), g.mouseY(), closeX()) ? Theme.TEXT : Theme.TEXT_MUTED);
 
-        for (AbstractWidget w : content) w.extractRenderState(g, mouseX, mouseY, a);
+        for (AbstractWidget w : content) w.extractRenderState(g);
 
-        if (over(mouseX, mouseY, eyeX())) {
+        if (over(g.mouseX(), g.mouseY(), eyeX())) {
             g.nextStratum();
             int px = getX() + width + 4;
             if (px + previewW + 8 > g.guiWidth()) px = getX() - previewW - 12;
